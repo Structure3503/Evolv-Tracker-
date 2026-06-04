@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Evolv Tracker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#fff;--bg2:#f5f5f3;--bg3:#eeede9;--text:#111;--text2:#666;--text3:#999;--border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.22);--green:#1D9E75;--red:#E24B4A;--blue:#378ADD;--r:8px;--rl:12px;--f:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1c1e;--bg2:#2c2c2e;--bg3:#3a3a3c;--text:#f2f2f7;--text2:#aeaeb2;--text3:#636366;--border:rgba(255,255,255,0.12);--border2:rgba(255,255,255,0.22)}}
+body{font-family:var(--f);background:var(--bg3);color:var(--text);min-height:100vh}
+.app{max-width:480px;margin:0 auto;padding:16px}
+@media(min-width:800px){.app{max-width:640px;padding:32px 24px}}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+h1{font-size:18px;font-weight:600}
+.tabs{display:flex;gap:4px;background:var(--bg2);border-radius:var(--r);padding:3px;margin-bottom:18px}
+.tab{flex:1;padding:8px;border:none;background:transparent;border-radius:6px;font-size:13px;cursor:pointer;color:var(--text2);font-family:var(--f);transition:all .15s}
+.tab.active{background:var(--bg);color:var(--text);font-weight:500;border:0.5px solid var(--border)}
+.card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--rl);padding:16px;margin-bottom:12px}
+label{font-size:12px;color:var(--text2);display:block;margin-bottom:4px}
+select,input[type=text],input[type=number],input[type=date]{width:100%;font-family:var(--f);font-size:14px;padding:9px 10px;border:0.5px solid var(--border2);border-radius:var(--r);background:var(--bg2);color:var(--text);margin-bottom:12px;outline:none}
+select:focus,input:focus{border-color:var(--blue)}
+textarea{width:100%;font-family:var(--f);font-size:13px;padding:8px 10px;border:0.5px solid var(--border2);border-radius:var(--r);background:var(--bg2);color:var(--text);resize:none;outline:none;margin-bottom:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:var(--r);border:0.5px solid var(--border2);background:transparent;font-family:var(--f);font-size:14px;cursor:pointer;color:var(--text);transition:background .15s,transform .1s}
+.btn:hover{background:var(--bg2)}.btn:active{transform:scale(.98)}
+.btn-p{background:var(--text);color:var(--bg);border-color:var(--text)}.btn-p:hover{opacity:.88;background:var(--text)}
+.btn-tv{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn-d{border-color:var(--red);color:var(--red)}
+.btn-sm{padding:6px 12px;font-size:12px}.btn-full{width:100%;margin-bottom:8px}
+.tblock{border:0.5px solid var(--border);border-radius:var(--r);padding:12px;margin-bottom:10px;background:var(--bg2)}
+.tdisp{font-size:32px;font-weight:500;text-align:center;letter-spacing:2px;padding:8px 0;color:var(--text);font-variant-numeric:tabular-nums}
+.trun{color:var(--green)}.tvrun{color:var(--blue)}
+.tctrl{display:flex;gap:8px;margin-top:8px}
+.entry{padding:10px 0;border-bottom:0.5px solid var(--border)}.entry:last-child{border-bottom:none}
+.erow{display:flex;justify-content:space-between;align-items:flex-start}
+.eproj{font-size:14px;font-weight:500}.ehrs{font-size:14px;font-weight:500;flex-shrink:0;margin-left:8px}
+.etravel{font-size:12px;color:var(--blue)}
+.snap{margin-top:5px;padding:6px 8px;background:var(--bg3);border-radius:var(--r)}
+.smeta{font-size:12px;color:var(--text2)}.snote{font-size:12px;margin-top:2px;font-style:italic}
+.delbtn{background:none;border:none;cursor:pointer;color:var(--text3);padding:4px;font-size:18px;line-height:1;flex-shrink:0}.delbtn:hover{color:var(--red)}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.scard{background:var(--bg2);border-radius:var(--r);padding:12px}
+.sval{font-size:22px;font-weight:500}.slbl{font-size:11px;color:var(--text2);margin-top:2px}
+.slabel{font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.empty{text-align:center;color:var(--text3);font-size:13px;padding:28px 0}
+.toast{background:var(--text);color:var(--bg);padding:9px 16px;border-radius:var(--r);font-size:13px;opacity:0;transition:opacity .25s;text-align:center;margin-top:8px;pointer-events:none}
+.toast.show{opacity:1}
+hr.dv{border:none;border-top:0.5px solid var(--border);margin:10px 0}
+.frow{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.isel{width:auto;margin:0;font-size:12px;padding:5px 8px}
+.inv-preview table{width:100%;border-collapse:collapse;margin:10px 0}
+.inv-preview th{font-size:11px;font-weight:500;color:var(--text2);text-align:left;padding:5px 6px;border-bottom:0.5px solid var(--border2)}
+.inv-preview td{padding:5px 6px;border-bottom:0.5px solid var(--border);font-size:12px}
+.inv-preview .tr td{font-weight:500;border-top:0.5px solid var(--border2);border-bottom:none}
+.inv-sec{margin-bottom:16px}
+.inv-sec h4{font-size:13px;font-weight:500;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>Evolv Tracker</h1>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('log')">Log</button>
+    <button class="tab" onclick="switchTab('entries')">Entries</button>
+    <button class="tab" onclick="switchTab('reports')">Reports</button>
+  </div>
+
+  <div id="tab-log">
+    <div class="card">
+      <label>Project</label>
+      <select id="proj-select"></select>
+      <div style="display:flex;gap:8px">
+        <input type="text" id="new-proj" placeholder="Add new project…" style="margin-bottom:0;flex:1">
+        <button class="btn btn-sm" onclick="addProject()">+ Add</button>
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <span class="slabel" style="margin:0">Work timers</span>
+        <button class="btn btn-sm" onclick="addTimer('work')">+ Add</button>
+      </div>
+      <div id="work-timers"></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <span class="slabel" style="margin:0">Travel timers</span>
+        <button class="btn btn-sm" onclick="addTimer('travel')">+ Add</button>
+      </div>
+      <div id="travel-timers"></div>
+    </div>
+    <button class="btn btn-p btn-full" onclick="saveEntry()">Save entry</button>
+    <div class="toast" id="t1"></div>
+  </div>
+
+  <div id="tab-entries" style="display:none">
+    <div class="sgrid">
+      <div class="scard"><div class="sval" id="s-h">0h</div><div class="slbl">Work hours</div></div>
+      <div class="scard"><div class="sval" id="s-t">0h</div><div class="slbl">Travel hours</div></div>
+      <div class="scard"><div class="sval" id="s-e">0</div><div class="slbl">Entries</div></div>
+      <div class="scard"><div class="sval" id="s-p">0</div><div class="slbl">Projects</div></div>
+    </div>
+    <div class="card">
+      <div class="frow">
+        <span class="slabel" style="margin:0">All entries</span>
+        <select class="isel" id="filter-proj" onchange="renderEntries()"><option value="">All projects</option></select>
+      </div>
+      <div id="entries-list"></div>
+    </div>
+  </div>
+
+  <div id="tab-reports" style="display:none">
+    <div class="card">
+      <label>Filter by project</label>
+      <select id="report-proj" onchange="renderReport()" style="margin-bottom:0"><option value="">All projects</option></select>
+    </div>
+    <div id="rep-stats" class="sgrid"></div>
+    <div class="card" id="inv-card" style="display:none">
+      <div class="frow" style="margin-bottom:10px">
+        <span class="slabel" style="margin:0">Invoice preview</span>
+        <button class="btn btn-sm" onclick="exportInvoice()">&#x2193; Download</button>
+      </div>
+      <div class="inv-preview" id="inv-body"></div>
+    </div>
+    <div class="card" id="rep-breakdown"></div>
+    <button class="btn btn-full" onclick="exportCSV()">&#x2193; Export CSV</button>
+    <div class="toast" id="t2"></div>
+  </div>
+</div>
+<script>
+const RATE=100,GST=0.1;
+function roundHalf(h){return Math.ceil(h*2)/2;}
+function fmtAUD(n){return'$'+n.toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function today(){return new Date().toISOString().split('T')[0];}
+function fmtDate(s){if(!s)return'';try{const[y,m,d]=s.split('-');return d+'/'+m+'/'+y;}catch(e){return s;}}
+
+let entries=JSON.parse(localStorage.getItem('ev_entries')||'[]');
+let projects=JSON.parse(localStorage.getItem('ev_projects')||'[]');
+let timers=[];
+
+function save(){localStorage.setItem('ev_entries',JSON.stringify(entries));localStorage.setItem('ev_projects',JSON.stringify(projects));}
+function toast(msg,id){const t=document.getElementById(id);t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2300);}
+
+function switchTab(t){
+  ['log','entries','reports'].forEach((n,i)=>{
+    document.getElementById('tab-'+n).style.display=n===t?'block':'none';
+    document.querySelectorAll('.tab')[i].classList.toggle('active',n===t);
+  });
+  if(t==='entries'){updateStats();renderEntries();}
+  if(t==='reports'){renderReport();}
+  populateSels();
+}
+
+function populateSels(){
+  ['proj-select','filter-proj','report-proj'].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    const cur=el.value,isF=id!=='proj-select';
+    el.innerHTML=(isF?'<option value="">All projects</option>':'<option value="">— select project —</option>')+projects.map(p=>'<option value="'+p+'">'+p+'</option>').join('');
+    if(cur)el.value=cur;
+  });
+}
+
+function addProject(){
+  const inp=document.getElementById('new-proj'),v=inp.value.trim();
+  if(!v||projects.includes(v))return;
+  projects.push(v);save();populateSels();
+  document.getElementById('proj-select').value=v;
+  inp.value='';toast('Project added','t1');
+}
+
+function addTimer(type){
+  timers.push({id:Date.now(),type,secs:0,running:false,interval:null,date:today(),note:''});
+  renderTimers();
+}
+function removeTimer(id){
+  const t=timers.find(t=>t.id===id);if(t&&t.interval)clearInterval(t.interval);
+  timers=timers.filter(t=>t.id!==id);renderTimers();
+}
+function toggleTimer(id){
+  const t=timers.find(t=>t.id===id);if(!t)return;
+  t.running=!t.running;
+  if(t.running){t.interval=setInterval(()=>{t.secs++;updDisp(id);},1000);}
+  else{clearInterval(t.interval);t.interval=null;}
+  const b=document.getElementById('tb-'+id);if(b)b.textContent=t.running?'Pause':'Resume';
+}
+function resetTimer(id){
+  const t=timers.find(t=>t.id===id);if(!t)return;
+  clearInterval(t.interval);t.interval=null;t.running=false;t.secs=0;
+  updDisp(id);const b=document.getElementById('tb-'+id);if(b)b.textContent='Start';
+}
+function updDisp(id){
+  const t=timers.find(t=>t.id===id);if(!t)return;
+  const el=document.getElementById('td-'+id);if(!el)return;
+  const h=Math.floor(t.secs/3600),m=Math.floor((t.secs%3600)/60),s=t.secs%60;
+  el.textContent=h+':'+(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  el.className='tdisp'+(t.running?(t.type==='travel'?' tvrun':' trun'):'');
+}
+function setNote(id,v){const t=timers.find(t=>t.id===id);if(t)t.note=v;}
+function setDate(id,v){const t=timers.find(t=>t.id===id);if(t)t.date=v;}
+
+function tBlock(t,i,lbl){
+  return'<div class="tblock">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">'
+    +'<span style="font-size:13px;font-weight:500;color:var(--text2)">'+lbl+' '+(i+1)+'</span>'
+    +'<button class="btn btn-sm" onclick="removeTimer('+t.id+')" style="width:auto;padding:4px 8px;color:var(--text3)">&#x2715;</button></div>'
+    +'<label style="margin-bottom:3px">Date</label>'
+    +'<input type="date" value="'+t.date+'" onchange="setDate('+t.id+',this.value)" style="margin-bottom:10px">'
+    +'<label style="margin-bottom:3px">Note</label>'
+    +'<textarea rows="2" placeholder="Notes…" onchange="setNote('+t.id+',this.value)">'+t.note+'</textarea>'
+    +'<div id="td-'+t.id+'" class="tdisp">0:00:00</div>'
+    +'<div class="tctrl">'
+    +'<button class="btn '+(t.type==='travel'?'btn-tv':'btn-p')+'" id="tb-'+t.id+'" onclick="toggleTimer('+t.id+')" style="flex:1">Start</button>'
+    +'<button class="btn btn-d btn-sm" onclick="resetTimer('+t.id+')" style="width:auto;padding:6px 14px">Reset</button></div>'
+    +'<hr class="dv">'
+    +'<label style="margin-bottom:3px">Or enter manually (hrs)</label>'
+    +'<input type="number" id="tm-'+t.id+'" placeholder="e.g. 1.5" min="0" step="0.5" style="margin-bottom:0">'
+    +'</div>';
+}
+
+function renderTimers(){
+  const wt=timers.filter(t=>t.type==='work'),tt=timers.filter(t=>t.type==='travel');
+  document.getElementById('work-timers').innerHTML=wt.length?wt.map((t,i)=>tBlock(t,i,'Timer')).join(''):'<div class="empty" style="padding:8px 0">Tap "+ Add" to log work time</div>';
+  document.getElementById('travel-timers').innerHTML=tt.length?tt.map((t,i)=>tBlock(t,i,'Travel')).join(''):'<div class="empty" style="padding:8px 0">Tap "+ Add" to log travel time</div>';
+}
+
+function saveEntry(){
+  const proj=document.getElementById('proj-select').value;
+  if(!proj){toast('Please select a project','t1');return;}
+  const wt=timers.filter(t=>t.type==='work');
+  if(!wt.length){toast('Add at least one work timer','t1');return;}
+  let tw=0,tt=0;const ws=[],ts=[];
+  for(const t of wt){
+    let h=parseFloat(document.getElementById('tm-'+t.id)?.value||'0');
+    if(!(h>0))h=parseFloat((t.secs/3600).toFixed(4));
+    if(!(h>0)){toast('Each work timer needs time logged','t1');return;}
+    tw+=h;ws.push({date:t.date,note:t.note,hours:parseFloat(h.toFixed(4))});
+  }
+  for(const t of timers.filter(t=>t.type==='travel')){
+    let h=parseFloat(document.getElementById('tm-'+t.id)?.value||'0');
+    if(!(h>0))h=parseFloat((t.secs/3600).toFixed(4));
+    if(h>0){tt+=h;ts.push({date:t.date,note:t.note,hours:parseFloat(h.toFixed(4))});}
+  }
+  entries.unshift({id:Date.now(),proj,hours:parseFloat(tw.toFixed(4)),travel:parseFloat(tt.toFixed(4)),workSnaps:ws,travelSnaps:ts});
+  save();
+  timers.forEach(t=>{if(t.interval)clearInterval(t.interval);});
+  timers=[];renderTimers();toast('Entry saved','t1');
+}
+
+function deleteEntry(id){entries=entries.filter(e=>e.id!==id);save();updateStats();renderEntries();}
+
+function renderEntries(){
+  const f=document.getElementById('filter-proj').value;
+  const list=f?entries.filter(e=>e.proj===f):entries;
+  const el=document.getElementById('entries-list');
+  if(!list.length){el.innerHTML='<div class="empty">No entries yet</div>';return;}
+  el.innerHTML=list.map(e=>{
+    const ws=e.workSnaps||e.timerSnapshots||[],ts=e.travelSnaps||[];
+    const wh=ws.map(s=>'<div class="snap"><div class="smeta">'+fmtDate(s.date)+' · '+parseFloat(s.hours).toFixed(2)+'h → '+roundHalf(s.hours)+'h billed</div>'+(s.note?'<div class="snote">'+s.note+'</div>':'')+'</div>').join('');
+    const th=ts.map(s=>'<div class="snap"><div class="smeta" style="color:var(--blue)">'+fmtDate(s.date)+' · '+parseFloat(s.hours).toFixed(2)+'h travel → '+roundHalf(s.hours)+'h billed</div>'+(s.note?'<div class="snote">'+s.note+'</div>':'')+'</div>').join('');
+    return'<div class="entry"><div class="erow"><div style="flex:1;min-width:0"><div class="eproj">'+e.proj+'</div></div>'
+      +'<div style="text-align:right;flex-shrink:0;margin-left:8px"><div class="ehrs">'+roundHalf(e.hours)+'h</div>'+(e.travel>0?'<div class="etravel">+'+roundHalf(e.travel)+'h travel</div>':'')+'</div>'
+      +'<button class="delbtn" onclick="deleteEntry('+e.id+')" aria-label="Delete">&#x2715;</button></div>'+wh+th+'</div>';
+  }).join('');
+}
+
+function updateStats(){
+  const h=entries.reduce((a,e)=>a+e.hours,0),t=entries.reduce((a,e)=>a+(e.travel||0),0),ps=new Set(entries.map(e=>e.proj)).size;
+  document.getElementById('s-h').textContent=roundHalf(h)+'h';
+  document.getElementById('s-t').textContent=roundHalf(t)+'h';
+  document.getElementById('s-e').textContent=entries.length;
+  document.getElementById('s-p').textContent=ps;
+}
+
+function buildInv(list){
+  const byP={};
+  list.forEach(e=>{
+    if(!byP[e.proj])byP[e.proj]={wl:[],tl:[],wh:0,th:0};
+    byP[e.proj].wh+=e.hours;byP[e.proj].th+=e.travel||0;
+    (e.workSnaps||e.timerSnapshots||[]).forEach(s=>byP[e.proj].wl.push(s));
+    (e.travelSnaps||[]).forEach(s=>byP[e.proj].tl.push(s));
+  });
+  let gs=0,gg=0;
+  const projs=Object.entries(byP).map(([p,v])=>{
+    const wB=roundHalf(v.wh),tB=roundHalf(v.th),tot=wB+tB;
+    const sub=tot*RATE,gst=sub*GST,total=sub+gst;
+    gs+=sub;gg+=gst;
+    return{name:p,wl:v.wl,tl:v.tl,wB,tB,tot,sub,gst,total};
+  });
+  return{projs,gs,gg,gt:gs+gg};
+}
+
+function renderReport(){
+  const f=document.getElementById('report-proj').value;
+  const list=f?entries.filter(e=>e.proj===f):entries;
+  const ta=list.reduce((a,e)=>a+e.hours,0),tt=list.reduce((a,e)=>a+(e.travel||0),0);
+  const inv=buildInv(list);
+  document.getElementById('rep-stats').innerHTML=
+    '<div class="scard"><div class="sval">'+roundHalf(ta)+'h</div><div class="slbl">Work billed</div></div>'
+    +'<div class="scard"><div class="sval">'+roundHalf(tt)+'h</div><div class="slbl">Travel billed</div></div>'
+    +'<div class="scard"><div class="sval">'+fmtAUD(inv.gs)+'</div><div class="slbl">Subtotal ex GST</div></div>'
+    +'<div class="scard"><div class="sval">'+fmtAUD(inv.gt)+'</div><div class="slbl">Total inc GST</div></div>';
+  if(!list.length){document.getElementById('inv-card').style.display='none';document.getElementById('rep-breakdown').innerHTML='<div class="empty">No data</div>';return;}
+  document.getElementById('inv-card').style.display='block';
+  let html='';
+  inv.projs.forEach(p=>{
+    html+='<div class="inv-sec"><h4>'+p.name+'</h4><table>'
+      +'<thead><tr><th>Date</th><th>Note</th><th style="text-align:right">Actual</th><th style="text-align:right">Billed</th></tr></thead><tbody>';
+    p.wl.forEach(s=>{html+='<tr><td>'+fmtDate(s.date)+'</td><td>'+(s.note||'—')+'</td><td style="text-align:right">'+parseFloat(s.hours).toFixed(2)+'h</td><td style="text-align:right">'+roundHalf(s.hours)+'h</td></tr>';});
+    p.tl.forEach(s=>{html+='<tr style="color:#185FA5"><td>'+fmtDate(s.date)+'</td><td>'+(s.note||'Travel')+'</td><td style="text-align:right">'+parseFloat(s.hours).toFixed(2)+'h</td><td style="text-align:right">'+roundHalf(s.hours)+'h</td></tr>';});
+    html+='</tbody><tfoot>'
+      +'<tr class="tr"><td colspan="3">'+p.wB+'h work + '+p.tB+'h travel = '+p.tot+'h @ $'+RATE+'</td><td style="text-align:right">'+fmtAUD(p.sub)+'</td></tr>'
+      +'<tr><td colspan="3" style="color:var(--text2)">GST (10%)</td><td style="text-align:right;color:var(--text2)">'+fmtAUD(p.gst)+'</td></tr>'
+      +'<tr class="tr"><td colspan="3">Total inc GST</td><td style="text-align:right">'+fmtAUD(p.total)+'</td></tr>'
+      +'</tfoot></table></div>';
+  });
+  if(inv.projs.length>1){
+    html+='<div style="border-top:0.5px solid var(--border2);padding-top:10px;margin-top:4px">'
+      +'<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:4px"><span>Grand subtotal</span><span>'+fmtAUD(inv.gs)+'</span></div>'
+      +'<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:6px"><span>GST</span><span>'+fmtAUD(inv.gg)+'</span></div>'
+      +'<div style="display:flex;justify-content:space-between;font-size:14px;font-weight:500"><span>Grand total inc GST</span><span>'+fmtAUD(inv.gt)+'</span></div>'
+      +'</div>';
+  }
+  document.getElementById('inv-body').innerHTML=html;
+  const byP={};
+  list.forEach(e=>{if(!byP[e.proj])byP[e.proj]={h:0,t:0,n:0};byP[e.proj].h+=e.hours;byP[e.proj].t+=e.travel||0;byP[e.proj].n++;});
+  const rows=Object.entries(byP).map(([p,v])=>{
+    const tot=(roundHalf(v.h)+roundHalf(v.t))*RATE;
+    return'<div class="entry"><div class="erow"><div><div class="eproj">'+p+'</div>'
+      +'<div style="font-size:12px;color:var(--text2)">'+v.n+' entr'+(v.n===1?'y':'ies')+' · '+roundHalf(v.h)+'h work + '+roundHalf(v.t)+'h travel</div></div>'
+      +'<div style="text-align:right;flex-shrink:0;margin-left:8px"><div class="ehrs">'+fmtAUD(tot)+'</div>'
+      +'<div style="font-size:11px;color:var(--text2)">ex GST</div></div></div></div>';
+  }).join('');
+  document.getElementById('rep-breakdown').innerHTML='<p class="slabel">By project</p>'+(rows||'<div class="empty">No data</div>');
+}
+
+function exportCSV(){
+  const f=document.getElementById('report-proj').value,list=f?entries.filter(e=>e.proj===f):entries;
+  if(!list.length){toast('No entries to export','t2');return;}
+  const rows=['Date,Project,Type,Actual Hours,Billed Hours,Rate,Amount ex GST,GST,Total inc GST,Note'];
+  list.forEach(e=>{
+    (e.workSnaps||e.timerSnapshots||[]).forEach(s=>{const bh=roundHalf(s.hours),amt=bh*RATE;rows.push(s.date+',"'+e.proj+'",Work,'+parseFloat(s.hours).toFixed(2)+','+bh+',$'+RATE+',$'+amt.toFixed(2)+',$'+(amt*GST).toFixed(2)+',$'+(amt*1.1).toFixed(2)+',"'+(s.note||'').replace(/"/g,'""')+'"');});
+    (e.travelSnaps||[]).forEach(s=>{const bh=roundHalf(s.hours),amt=bh*RATE;rows.push(s.date+',"'+e.proj+'",Travel,'+parseFloat(s.hours).toFixed(2)+','+bh+',$'+RATE+',$'+amt.toFixed(2)+',$'+(amt*GST).toFixed(2)+',$'+(amt*1.1).toFixed(2)+',"'+(s.note||'').replace(/"/g,'""')+'"');});
+  });
+  dl(rows.join('\n'),'evolv-hours.csv','text/csv');toast('CSV downloaded','t2');
+}
+
+function exportInvoice(){
+  const f=document.getElementById('report-proj').value,list=f?entries.filter(e=>e.proj===f):entries;
+  if(!list.length){toast('No entries','t2');return;}
+  const inv=buildInv(list);
+  const secs=inv.projs.map(p=>{
+    const wr=p.wl.map(s=>'<tr><td style="padding:5px 8px;color:#555">'+fmtDate(s.date)+'</td><td style="padding:5px 8px">'+(s.note||'—')+'</td><td style="padding:5px 8px;text-align:right">'+parseFloat(s.hours).toFixed(2)+'h</td><td style="padding:5px 8px;text-align:right;color:#555">'+roundHalf(s.hours)+'h</td></tr>').join('');
+    const tr=p.tl.map(s=>'<tr style="background:#f0f7ff"><td style="padding:5px 8px;color:#185FA5">'+fmtDate(s.date)+'</td><td style="padding:5px 8px;color:#185FA5">'+(s.note||'Travel')+'</td><td style="padding:5px 8px;text-align:right;color:#185FA5">'+parseFloat(s.hours).toFixed(2)+'h</td><td style="padding:5px 8px;text-align:right;color:#185FA5">'+roundHalf(s.hours)+'h</td></tr>').join('');
+    return'<h3 style="font-size:15px;margin:28px 0 8px">'+p.name+'</h3>'
+      +'<table style="width:100%;border-collapse:collapse;font-size:13px">'
+      +'<thead><tr style="background:#f4f4f4"><th style="padding:6px 8px;text-align:left;font-weight:500;color:#555">Date</th><th style="padding:6px 8px;text-align:left;font-weight:500;color:#555">Note</th><th style="padding:6px 8px;text-align:right;font-weight:500;color:#555">Actual</th><th style="padding:6px 8px;text-align:right;font-weight:500;color:#555">Billed</th></tr></thead>'
+      +'<tbody>'+wr+tr+'</tbody>'
+      +'<tfoot>'
+      +'<tr style="border-top:1px solid #ddd"><td colspan="2" style="padding:6px 8px;font-weight:600">'+p.wB+'h work + '+p.tB+'h travel = '+p.tot+'h @ $'+RATE+'</td><td></td><td style="padding:6px 8px;text-align:right;font-weight:600">'+fmtAUD(p.sub)+'</td></tr>'
+      +'<tr><td colspan="2" style="padding:5px 8px;color:#555">GST (10%)</td><td></td><td style="padding:5px 8px;text-align:right">'+fmtAUD(p.gst)+'</td></tr>'
+      +'<tr style="background:#f9f9f9"><td colspan="2" style="padding:7px 8px;font-weight:700">Total inc GST</td><td></td><td style="padding:7px 8px;text-align:right;font-weight:700">'+fmtAUD(p.total)+'</td></tr>'
+      +'</tfoot></table>';
+  }).join('');
+  const html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Evolv Invoice Summary</title><style>body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;color:#111;font-size:14px;padding:0 20px}h1{font-size:24px;margin-bottom:4px}</style></head><body>'
+    +'<h1>Evolv \u2014 Invoice Summary</h1>'
+    +'<p style="color:#666;margin-bottom:4px">Generated '+new Date().toLocaleDateString('en-AU')+'</p>'
+    +'<p style="color:#666;margin-bottom:0">Rate: $'+RATE+'/hr + GST \u00b7 Rounded up to nearest 30 mins</p>'
+    +secs
+    +'<table style="width:100%;border-collapse:collapse;margin-top:32px;font-size:15px;border-top:2px solid #111">'
+    +'<tr><td style="padding:10px 8px;font-weight:600">Grand subtotal</td><td style="padding:10px 8px;text-align:right">'+fmtAUD(inv.gs)+'</td></tr>'
+    +'<tr><td style="padding:6px 8px;color:#555">GST</td><td style="padding:6px 8px;text-align:right">'+fmtAUD(inv.gg)+'</td></tr>'
+    +'<tr style="background:#111;color:#fff"><td style="padding:12px 8px;font-weight:700;font-size:16px">Grand total inc GST</td><td style="padding:12px 8px;text-align:right;font-weight:700;font-size:16px">'+fmtAUD(inv.gt)+'</td></tr>'
+    +'</table></body></html>';
+  dl(html,'evolv-invoice-summary.html','text/html');toast('Invoice downloaded','t2');
+}
+
+function dl(c,n,t){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:t}));a.download=n;a.click();}
+
+populateSels();renderTimers();
+</script>
+</body>
+</html>
