@@ -2,500 +2,1523 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Evolv Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Katalia — Cost Tracker</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#fff;--bg2:#f5f5f3;--bg3:#eeede9;--text:#111;--text2:#666;--text3:#999;--border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.22);--green:#1D9E75;--red:#E24B4A;--blue:#378ADD;--r:8px;--rl:12px;--f:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
-@media(prefers-color-scheme:dark){:root{--bg:#1c1c1e;--bg2:#2c2c2e;--bg3:#3a3a3c;--text:#f2f2f7;--text2:#aeaeb2;--text3:#636366;--border:rgba(255,255,255,0.12);--border2:rgba(255,255,255,0.22)}}
-body{font-family:var(--f);background:var(--bg3);color:var(--text);min-height:100vh}
-.app{max-width:480px;margin:0 auto;padding:16px}
-@media(min-width:800px){.app{max-width:640px;padding:32px 24px}}
-.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
-h1{font-size:18px;font-weight:600}
-.sync{font-size:11px;color:var(--text3);display:flex;align-items:center;gap:5px;cursor:pointer}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--text3);flex-shrink:0}
-.dot.ok{background:var(--green)}.dot.busy{background:var(--blue);animation:pulse 1s infinite}.dot.err{background:var(--red)}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
-.tabs{display:flex;gap:4px;background:var(--bg2);border-radius:var(--r);padding:3px;margin-bottom:18px}
-.tab{flex:1;padding:8px;border:none;background:transparent;border-radius:6px;font-size:13px;cursor:pointer;color:var(--text2);font-family:var(--f);transition:all .15s}
-.tab.active{background:var(--bg);color:var(--text);font-weight:500;border:0.5px solid var(--border)}
-.card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--rl);padding:16px;margin-bottom:12px}
-label{font-size:12px;color:var(--text2);display:block;margin-bottom:4px}
-select,input[type=text],input[type=number],input[type=date]{width:100%;font-family:var(--f);font-size:14px;padding:9px 10px;border:0.5px solid var(--border2);border-radius:var(--r);background:var(--bg2);color:var(--text);margin-bottom:12px;outline:none}
-select:focus,input:focus{border-color:var(--blue)}
-textarea{width:100%;font-family:var(--f);font-size:13px;padding:8px 10px;border:0.5px solid var(--border2);border-radius:var(--r);background:var(--bg2);color:var(--text);resize:none;outline:none;margin-bottom:10px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:var(--r);border:0.5px solid var(--border2);background:transparent;font-family:var(--f);font-size:14px;cursor:pointer;color:var(--text);transition:background .15s,transform .1s}
-.btn:hover{background:var(--bg2)}.btn:active{transform:scale(.98)}
-.btn-p{background:var(--text);color:var(--bg);border-color:var(--text)}.btn-p:hover{opacity:.88;background:var(--text)}
-.btn-tv{background:var(--blue);color:#fff;border-color:var(--blue)}
-.btn-d{border-color:var(--red);color:var(--red);background:transparent}
-.btn-d:hover{background:rgba(226,75,74,.1)}
-.btn-sm{padding:6px 12px;font-size:12px}.btn-full{width:100%;margin-bottom:8px}
-.tblock{border:0.5px solid var(--border);border-radius:var(--r);padding:12px;margin-bottom:10px;background:var(--bg2)}
-.tdisp{font-size:32px;font-weight:500;text-align:center;letter-spacing:2px;padding:8px 0;color:var(--text);font-variant-numeric:tabular-nums}
-.trun{color:var(--green)}.tvrun{color:var(--blue)}
-.tctrl{display:flex;gap:8px;margin-top:8px}
-.entry{padding:10px 0;border-bottom:0.5px solid var(--border)}.entry:last-child{border-bottom:none}
-.erow{display:flex;justify-content:space-between;align-items:flex-start}
-.eproj{font-size:14px;font-weight:500}.ehrs{font-size:14px;font-weight:500;flex-shrink:0;margin-left:8px}
-.etravel{font-size:12px;color:var(--blue)}
-.snap{margin-top:5px;padding:6px 8px;background:var(--bg3);border-radius:var(--r)}
-.smeta{font-size:12px;color:var(--text2)}.snote{font-size:12px;margin-top:2px;font-style:italic}
-.delbtn{background:none;border:none;cursor:pointer;color:var(--text3);padding:4px;font-size:18px;line-height:1;flex-shrink:0}.delbtn:hover{color:var(--red)}
-.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.scard{background:var(--bg2);border-radius:var(--r);padding:12px}
-.sval{font-size:22px;font-weight:500}.slbl{font-size:11px;color:var(--text2);margin-top:2px}
-.slabel{font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
-.empty{text-align:center;color:var(--text3);font-size:13px;padding:28px 0}
-.toast{background:var(--text);color:var(--bg);padding:9px 16px;border-radius:var(--r);font-size:13px;opacity:0;transition:opacity .25s;text-align:center;margin-top:8px;pointer-events:none}
-.toast.show{opacity:1}
-hr.dv{border:none;border-top:0.5px solid var(--border);margin:10px 0}
-.frow{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.isel{width:auto;margin:0;font-size:12px;padding:5px 8px}
-.inv-preview table{width:100%;border-collapse:collapse;margin:10px 0}
-.inv-preview th{font-size:11px;font-weight:500;color:var(--text2);text-align:left;padding:5px 6px;border-bottom:0.5px solid var(--border2)}
-.inv-preview td{padding:5px 6px;border-bottom:0.5px solid var(--border);font-size:12px}
-.inv-preview .tr td{font-weight:500;border-top:0.5px solid var(--border2);border-bottom:none}
-.inv-sec{margin-bottom:16px}
-.inv-sec h4{font-size:13px;font-weight:500;margin-bottom:6px}
+  :root{
+    --ink:#1c1b19;
+    --paper:#f6f3ee;
+    --paper-2:#ffffff;
+    --steel:#2e4a4f;
+    --steel-dark:#1d3236;
+    --rust:#b5552c;
+    --rust-dark:#963f1c;
+    --line:#dcd5c8;
+    --line-strong:#bdb29c;
+    --muted:#6f6859;
+    --good:#3c7a4e;
+    --bad:#b5552c;
+    --shadow: 0 2px 8px rgba(28,27,25,0.08);
+    --radius: 2px;
+    --mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family: var(--sans);
+    background: var(--paper);
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px);
+    background-size: 100% 32px;
+    color: var(--ink);
+    min-height:100vh;
+    padding-bottom: 90px;
+  }
+  .topbar{
+    position: sticky; top:0; z-index:50;
+    background: var(--steel-dark);
+    color: #f0ece2;
+    padding: 14px 16px 12px;
+    box-shadow: var(--shadow);
+  }
+  .topbar-row{display:flex; align-items:baseline; justify-content:space-between; gap:10px;}
+  .brand{
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #9fb3ad;
+  }
+  .project-title{
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    margin: 2px 0 0;
+  }
+  .project-sub{
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #b8c9c4;
+    margin-top: 3px;
+  }
+  .sync-pill{
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 5px 9px;
+    border: 1px solid rgba(240,236,226,0.25);
+    border-radius: 20px;
+    white-space:nowrap;
+    cursor:pointer;
+    color:#d8e3df;
+    display:flex; align-items:center; gap:5px;
+  }
+  .sync-pill .dot{width:6px;height:6px;border-radius:50%; background:#7a8f8a;}
+  .sync-pill.ok .dot{background:#5fae7a;}
+  .sync-pill.err .dot{background:var(--rust);}
+
+  .totals-strip{
+    display:flex; overflow-x:auto; gap:1px;
+    background: var(--line-strong);
+    margin-top: 14px;
+    border-radius: var(--radius);
+    overflow:hidden;
+  }
+  .total-card{
+    flex: 1 1 0; min-width: 108px;
+    background: var(--steel);
+    padding: 10px 12px;
+  }
+  .total-card .label{
+    font-family: var(--mono); font-size: 9.5px; letter-spacing:1px; text-transform:uppercase;
+    color:#9fb3ad;
+  }
+  .total-card .value{
+    font-family: var(--mono); font-size: 17px; font-weight:700; color:#fff; margin-top:3px;
+  }
+  .total-card.hero{ background: var(--rust); }
+  .total-card.hero .label{ color: #f3d8c9; }
+
+  .tabs{
+    display:flex;
+    background: var(--paper-2);
+    border-bottom: 1px solid var(--line-strong);
+    position: sticky; top: 0; z-index:40;
+  }
+  .tabs.stuck{ top: 0; }
+  .tab{
+    flex:1; text-align:center; padding: 12px 4px;
+    font-size: 13px; font-weight:600; color: var(--muted);
+    border-bottom: 3px solid transparent;
+    cursor:pointer; user-select:none;
+  }
+  .tab.active{ color: var(--steel-dark); border-bottom-color: var(--rust); }
+
+  .container{ padding: 16px; max-width: 720px; margin: 0 auto; }
+
+  .card{
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .card h2{
+    font-size: 13px; text-transform:uppercase; letter-spacing:1px;
+    color: var(--steel-dark); margin: 0 0 14px;
+    font-family: var(--mono);
+    display:flex; align-items:center; gap:8px;
+  }
+  .card h2 .tag{
+    font-size:9px; padding:2px 6px; border-radius:10px;
+    background: var(--steel); color:#fff; letter-spacing:0.5px;
+  }
+  .card h2 .tag.rust{ background: var(--rust); }
+  .card h2 .tag.muted{ background: var(--line-strong); color:var(--ink); }
+
+  label{
+    display:block; font-size:11px; font-weight:600; color:var(--muted);
+    margin: 12px 0 5px; text-transform:uppercase; letter-spacing:0.5px;
+  }
+  label:first-of-type{ margin-top:0; }
+  input, textarea, select{
+    width:100%; padding:11px 12px; font-size:16px;
+    border:1px solid var(--line-strong); border-radius: var(--radius);
+    background: var(--paper); color: var(--ink); font-family: var(--sans);
+  }
+  textarea{ min-height: 64px; resize: vertical; font-family: var(--sans); }
+  input:focus, textarea:focus, select:focus{ outline:none; border-color: var(--rust); background:#fff; }
+  .row2{ display:grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    padding: 12px 18px; font-size: 14px; font-weight:700;
+    border:none; border-radius: var(--radius); cursor:pointer;
+    font-family: var(--sans);
+  }
+  .btn-primary{ background: var(--rust); color:#fff; width:100%; margin-top:16px; }
+  .btn-primary:active{ background: var(--rust-dark); }
+  .btn-ghost{ background: transparent; border:1px solid var(--line-strong); color: var(--steel-dark); }
+  .btn-sm{ padding: 7px 11px; font-size:12px; }
+  .btn-block{ width:100%; }
+  .btn-row{ display:flex; gap:8px; margin-top:14px; }
+  .btn-row .btn{ flex:1; }
+
+  .entry-list{ display:flex; flex-direction:column; gap:8px; }
+  .entry{
+    background: var(--paper-2); border:1px solid var(--line);
+    border-left: 4px solid var(--steel);
+    border-radius: var(--radius); padding: 11px 12px;
+    display:flex; justify-content:space-between; gap:10px; align-items:flex-start;
+  }
+  .entry.material{ border-left-color: var(--rust); }
+  .entry.sub{ border-left-color: #8a6d3b; }
+  .entry-main{ flex:1; min-width:0; }
+  .entry-top{ display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
+  .entry-date{ font-family: var(--mono); font-size:11px; color: var(--muted); }
+  .entry-name{ font-weight:600; font-size:14px; }
+  .entry-meta{ font-size:12.5px; color: var(--muted); margin-top:2px; }
+  .entry-notes{ font-size:12.5px; color: var(--ink); margin-top:4px; font-style:italic; }
+  .entry-amt{
+    font-family: var(--mono); font-weight:700; font-size:15px; white-space:nowrap;
+    text-align:right;
+  }
+  .entry-del{
+    background:none; border:none; color: var(--line-strong); font-size:18px; cursor:pointer;
+    padding: 0 0 0 6px; line-height:1;
+  }
+  .entry-del:active{ color: var(--rust); }
+
+  .empty{
+    text-align:center; padding: 30px 10px; color: var(--muted); font-size:13px;
+  }
+
+  .period-tabs{ display:flex; gap:6px; margin-bottom:14px; }
+  .period-tab{
+    flex:1; text-align:center; padding:8px; font-size:12px; font-weight:700;
+    border:1px solid var(--line-strong); border-radius:20px; cursor:pointer; color:var(--muted);
+    font-family: var(--mono); letter-spacing:0.5px;
+  }
+  .period-tab.active{ background: var(--steel-dark); color:#fff; border-color: var(--steel-dark); }
+
+  .report-line{
+    display:flex; justify-content:space-between; padding: 9px 0;
+    border-bottom: 1px solid var(--line); font-size:14px;
+  }
+  .report-line.total{
+    font-weight:700; border-bottom:none; border-top:2px solid var(--ink); margin-top:6px; padding-top:12px;
+    font-size:16px;
+  }
+  .report-line .l{ color: var(--muted); }
+  .report-line .v{ font-family: var(--mono); font-weight:600; }
+
+  .day-group{ margin-bottom: 18px; }
+  .day-head{
+    font-family: var(--mono); font-size:11px; font-weight:700; color:var(--steel-dark);
+    text-transform:uppercase; letter-spacing:0.5px;
+    padding: 4px 0; border-bottom: 1px solid var(--line-strong); margin-bottom:8px;
+    display:flex; justify-content:space-between;
+  }
+  .day-note{
+    background: #fbf6e9; border:1px solid #e8dcab; border-radius:var(--radius);
+    padding:8px 10px; font-size:12.5px; margin-bottom:8px; color:#6b5c1f;
+  }
+
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(28,27,25,0.55); z-index:200;
+    display:flex; align-items:flex-end; justify-content:center;
+  }
+  .modal{
+    background: var(--paper); width:100%; max-width:480px; border-radius: 10px 10px 0 0;
+    padding: 18px 16px 24px; max-height:85vh; overflow-y:auto;
+  }
+  .modal h3{ margin:0 0 14px; font-size:16px; }
+  .modal-close{ float:right; background:none; border:none; font-size:20px; color:var(--muted); cursor:pointer; }
+
+  .bottom-nav{
+    position: fixed; bottom:0; left:0; right:0; z-index: 60;
+    background: var(--paper-2); border-top:1px solid var(--line-strong);
+    display:flex; box-shadow: 0 -2px 8px rgba(0,0,0,0.06);
+  }
+  .nav-btn{
+    flex:1; text-align:center; padding: 10px 4px 8px; cursor:pointer;
+    color: var(--muted); font-size:10.5px; font-weight:600; letter-spacing:0.3px;
+  }
+  .nav-btn .ic{ font-size:19px; display:block; margin-bottom:2px; }
+  .nav-btn.active{ color: var(--rust); }
+
+  .toast{
+    position: fixed; bottom: 96px; left:50%; transform: translateX(-50%);
+    background: var(--ink); color:#fff; padding: 10px 18px; border-radius: 20px;
+    font-size: 13px; z-index: 300; box-shadow: var(--shadow);
+    animation: fadein 0.2s ease;
+  }
+  @keyframes fadein{ from{opacity:0; transform:translate(-50%,8px);} to{opacity:1; transform:translate(-50%,0);} }
+
+  .hidden{ display:none !important; }
+
+  .gst-note{ font-size:11px; color:var(--muted); margin-top:6px; }
+
+  .staff-grid{ display:flex; flex-direction:column; gap:6px; margin-top:6px; }
+  .staff-row{
+    display:grid; grid-template-columns: 1fr 72px 80px; gap:8px; align-items:center;
+  }
+  .staff-row-head{ font-size:10px; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted); font-family:var(--mono); }
+  .staff-row-name{ font-size:13.5px; font-weight:600; padding:4px 0; }
+  .staff-row input{ padding:8px 9px; font-size:14px; }
+  .staff-mgmt-row{
+    display:flex; align-items:center; gap:8px; padding:9px 0; border-bottom:1px solid var(--line);
+  }
+  .staff-mgmt-row input{ padding:8px 9px; font-size:14px; }
+  .staff-mgmt-row .sm-name{ flex:1.4; }
+  .staff-mgmt-row .sm-rate{ flex:1; }
+  .staff-mgmt-row .sm-del{ background:none; border:none; color:var(--line-strong); font-size:17px; cursor:pointer; padding:0 2px; }
+  .staff-mgmt-row .sm-del:active{ color: var(--rust); }
+
+  /* Calendar */
+  .cal-header{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .cal-title{ font-family:var(--mono); font-size:14px; font-weight:700; color:var(--steel-dark); letter-spacing:0.5px; }
+  .cal-nav{
+    background:var(--paper); border:1px solid var(--line-strong); border-radius:var(--radius);
+    width:36px; height:36px; font-size:20px; line-height:1; color:var(--steel-dark); cursor:pointer;
+  }
+  .cal-nav:active{ background:var(--line); }
+  .cal-dow{ display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-bottom:4px; }
+  .cal-dow div{ text-align:center; font-family:var(--mono); font-size:9.5px; text-transform:uppercase; color:var(--muted); letter-spacing:0.5px; padding:2px 0; }
+  .cal-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+  .cal-cell{
+    aspect-ratio:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    border:1px solid var(--line); border-radius:var(--radius); font-size:14px; cursor:pointer;
+    position:relative; background:var(--paper-2); color:var(--ink);
+  }
+  .cal-cell.empty{ border:none; background:transparent; cursor:default; }
+  .cal-cell.has-cost{ background:var(--rust); color:#fff; border-color:var(--rust-dark); font-weight:700; }
+  .cal-cell.today{ outline:2px solid var(--steel); outline-offset:-2px; }
+  .cal-cell.selected{ box-shadow:0 0 0 2px var(--steel-dark); }
+  .cal-cell .cal-amt{ font-family:var(--mono); font-size:8px; margin-top:1px; opacity:0.9; }
+  .cal-cell.has-note::after{
+    content:''; position:absolute; top:4px; right:4px; width:5px; height:5px; border-radius:50%;
+    background:#f3d8c9;
+  }
+  .cal-cell.has-note:not(.has-cost)::after{ background:var(--steel); }
+  .cal-legend{ display:flex; align-items:center; gap:6px; margin-top:12px; font-size:11px; color:var(--muted); }
+  .cal-legend-dot{ width:12px; height:12px; border-radius:var(--radius); background:var(--rust); display:inline-block; }
+  .invoice-preview{
+    background:#fff; border:1px solid var(--line-strong); padding:18px; font-size:13px;
+    font-family: var(--mono);
+  }
+  .invoice-preview .ip-head{ display:flex; justify-content:space-between; margin-bottom:18px; }
+  .invoice-preview .ip-title{ font-size:18px; font-weight:700; font-family:var(--sans); }
+  .invoice-preview table{ width:100%; border-collapse:collapse; font-size:12px; }
+  .invoice-preview th{ text-align:left; border-bottom:2px solid var(--ink); padding:6px 4px; font-size:10px; text-transform:uppercase; }
+  .invoice-preview td{ padding:6px 4px; border-bottom:1px solid var(--line); }
+  .invoice-preview .ip-totals{ margin-top:14px; margin-left:auto; width:60%; }
+  .invoice-preview .ip-totals div{ display:flex; justify-content:space-between; padding:4px 0; }
+  .invoice-preview .ip-totals .grand{ font-weight:700; border-top:2px solid var(--ink); padding-top:8px; font-size:15px; }
+
+  select{ -webkit-appearance:none; appearance:none; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0L5 6L10 0' fill='%236f6859'/></svg>"); background-repeat:no-repeat; background-position: right 12px center; }
+
+  /* Print */
+  #printArea{ display:none; }
+  @media print{
+    body{ background:#fff !important; padding:0 !important; }
+    .topbar, .bottom-nav, .container, .modal-overlay, .toast{ display:none !important; }
+    #printArea{ display:block !important; padding:0; color:#000; font-family: 'Helvetica Neue', Arial, sans-serif; }
+    .pr-doc{ padding:0; }
+    .pr-head{ display:flex; justify-content:space-between; align-items:flex-start; border-bottom:3px solid #1c1b19; padding-bottom:12px; margin-bottom:18px; }
+    .pr-title{ font-size:22px; font-weight:800; margin:0; }
+    .pr-sub{ font-size:12px; color:#555; margin-top:4px; }
+    .pr-brand{ text-align:right; font-size:12px; }
+    .pr-brand strong{ font-size:14px; }
+    .pr-section-title{ font-size:11px; text-transform:uppercase; letter-spacing:1px; color:#444; margin:20px 0 8px; border-bottom:1px solid #bbb; padding-bottom:4px; }
+    .pr-line{ display:flex; justify-content:space-between; padding:5px 0; font-size:13px; border-bottom:1px solid #eee; }
+    .pr-line.total{ font-weight:800; border-bottom:none; border-top:2px solid #1c1b19; margin-top:6px; padding-top:10px; font-size:15px; }
+    .pr-table{ width:100%; border-collapse:collapse; font-size:12px; margin-top:6px; }
+    .pr-table th{ text-align:left; border-bottom:2px solid #1c1b19; padding:6px 4px; font-size:10px; text-transform:uppercase; letter-spacing:0.5px; }
+    .pr-table td{ padding:5px 4px; border-bottom:1px solid #e2e2e2; }
+    .pr-table td.num, .pr-table th.num{ text-align:right; }
+    .pr-note{ background:#f7f2e3; border:1px solid #e0d4a8; padding:8px 10px; font-size:12px; margin:6px 0; border-radius:3px; }
+    .pr-daygroup{ margin-bottom:14px; page-break-inside:avoid; }
+    .pr-dayhead{ font-size:13px; font-weight:700; border-bottom:1px solid #999; padding:4px 0; margin-bottom:4px; display:flex; justify-content:space-between; }
+    .pr-foot{ margin-top:26px; padding-top:10px; border-top:1px solid #ccc; font-size:10px; color:#777; }
+    @page{ margin:18mm 16mm; }
+  }
 </style>
 </head>
 <body>
-<div class="app">
-  <div class="header">
-    <h1>Evolv Tracker</h1>
-    <div class="sync" onclick="syncNow()" title="Tap to sync">
-      <div class="dot" id="dot"></div>
-      <span id="sync-lbl">Sign in to sync</span>
+
+<div class="topbar">
+  <div class="topbar-row">
+    <div>
+      <div class="brand">Evolv &middot; Cost Plus</div>
+      <div class="project-title">Katalia — Tower &amp; Aux Units</div>
+      <div class="project-sub">$85.00/hr labour &middot; +10% GST</div>
+    </div>
+    <div class="sync-pill" id="syncPill" onclick="handleSyncClick()">
+      <span class="dot"></span><span id="syncLabel">Sign in to sync</span>
     </div>
   </div>
-  <div class="tabs">
-    <button class="tab active" onclick="switchTab('log')">Log</button>
-    <button class="tab" onclick="switchTab('entries')">Entries</button>
-    <button class="tab" onclick="switchTab('reports')">Reports</button>
+  <div class="totals-strip">
+    <div class="total-card hero">
+      <div class="label">Total (inc GST)</div>
+      <div class="value" id="heroTotal">$0.00</div>
+    </div>
+    <div class="total-card">
+      <div class="label">Labour</div>
+      <div class="value" id="strLabour">$0.00</div>
+    </div>
+    <div class="total-card">
+      <div class="label">Materials</div>
+      <div class="value" id="strMaterials">$0.00</div>
+    </div>
+    <div class="total-card">
+      <div class="label">Subbies</div>
+      <div class="value" id="strSubs">$0.00</div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ENTRY VIEW -->
+  <div id="view-entry">
+
+    <div class="card">
+      <h2>Add Entry <span class="tag" id="entryTypeTag">Labour</span></h2>
+
+      <label>Type</label>
+      <select id="entryType" onchange="renderEntryForm()">
+        <option value="labour">Labour Hours</option>
+        <option value="material">Materials</option>
+        <option value="sub">Subcontractor</option>
+      </select>
+
+      <div id="entryFormFields"></div>
+
+      <button class="btn btn-primary" onclick="saveEntry()">Save Entry</button>
+    </div>
+
+    <div class="card">
+      <h2>Today's Note</h2>
+      <textarea id="dailyNoteInput" placeholder="Site conditions, delays, deliveries, who was on site..." onblur="saveDailyNote()"></textarea>
+      <div class="gst-note">Saved automatically against today's date (<span id="todayLabel"></span>).</div>
+    </div>
+
+    <div class="card">
+      <h2>Recent Entries <span class="tag muted" id="recentCount">0</span></h2>
+      <div class="entry-list" id="recentList"></div>
+    </div>
   </div>
 
-  <div id="tab-log">
+  <!-- DAILY VIEW (calendar) -->
+  <div id="view-daily" class="hidden">
     <div class="card">
-      <label>Project</label>
-      <select id="proj-select"></select>
-      <div style="display:flex;gap:8px">
-        <input type="text" id="new-proj" placeholder="Add new project…" style="margin-bottom:0;flex:1">
-        <button class="btn btn-sm" onclick="addProject()">+ Add</button>
+      <div class="cal-header">
+        <button class="cal-nav" onclick="calPrevMonth()">‹</button>
+        <div class="cal-title" id="calTitle"></div>
+        <button class="cal-nav" onclick="calNextMonth()">›</button>
       </div>
-    </div>
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-        <span class="slabel" style="margin:0">Work timers</span>
-        <button class="btn btn-sm" onclick="addTimer('work')">+ Add</button>
+      <div class="cal-dow">
+        <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
       </div>
-      <div id="work-timers"></div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-legend"><span class="cal-legend-dot"></span> Days with costs logged</div>
     </div>
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-        <span class="slabel" style="margin:0">Travel timers</span>
-        <button class="btn btn-sm" onclick="addTimer('travel')">+ Add</button>
-      </div>
-      <div id="travel-timers"></div>
-    </div>
-    <button class="btn btn-p btn-full" onclick="saveEntry()">Save entry</button>
-    <div class="toast" id="t1"></div>
+    <div id="dailyReportOut"></div>
   </div>
 
-  <div id="tab-entries" style="display:none">
-    <div class="sgrid">
-      <div class="scard"><div class="sval" id="s-h">0h</div><div class="slbl">Work hours</div></div>
-      <div class="scard"><div class="sval" id="s-t">0h</div><div class="slbl">Travel hours</div></div>
-      <div class="scard"><div class="sval" id="s-e">0</div><div class="slbl">Entries</div></div>
-      <div class="scard"><div class="sval" id="s-p">0</div><div class="slbl">Projects</div></div>
+  <!-- REPORTS VIEW -->
+  <div id="view-reports" class="hidden">
+    <div class="period-tabs">
+      <div class="period-tab active" data-period="week" onclick="setPeriod('week')">This Week</div>
+      <div class="period-tab" data-period="range" onclick="setPeriod('range')">Date Range</div>
+      <div class="period-tab" data-period="all" onclick="setPeriod('all')">Total Project</div>
     </div>
-    <div class="card">
-      <div class="frow">
-        <span class="slabel" style="margin:0">All entries</span>
-        <select class="isel" id="filter-proj" onchange="renderEntries()"><option value="">All projects</option></select>
+    <div class="card hidden" id="reportRangeCard">
+      <h2>Select Range</h2>
+      <div class="row2">
+        <div>
+          <label>From</label>
+          <input type="date" id="reportRangeFrom" onchange="renderReports()">
+        </div>
+        <div>
+          <label>To</label>
+          <input type="date" id="reportRangeTo" onchange="renderReports()">
+        </div>
       </div>
-      <div id="entries-list"></div>
+    </div>
+    <div class="card" id="reportSummaryCard"></div>
+    <div class="card">
+      <h2>Daily Notes <span class="tag muted" id="notesCountTag">0</span></h2>
+      <div id="reportNotesOut"></div>
+    </div>
+    <button class="btn btn-primary btn-block" style="margin-top:0" onclick="printPeriodReport()">⬇ Download PDF</button>
+    <button class="btn btn-ghost btn-block" style="margin-top:10px" onclick="exportCSV()">⬇ Export CSV (spreadsheet)</button>
+  </div>
+
+  <!-- INVOICE VIEW -->
+  <div id="view-invoice" class="hidden">
+    <div class="card">
+      <h2>Preview Invoice Range</h2>
+      <div class="row2">
+        <div>
+          <label>From</label>
+          <input type="date" id="invFrom">
+        </div>
+        <div>
+          <label>To</label>
+          <input type="date" id="invTo">
+        </div>
+      </div>
+      <label>Reference</label>
+      <input type="text" id="invNumber" value="PREVIEW-001">
+      <div class="gst-note">This is a working preview for your own records — the official tax invoice is issued from Xero.</div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="previewInvoice()">Preview</button>
+        <button class="btn btn-primary" style="margin-top:0" onclick="downloadInvoice()">⬇ Download</button>
+      </div>
+    </div>
+    <div class="card hidden" id="invoicePreviewCard">
+      <h2>Preview</h2>
+      <div id="invoicePreviewOut"></div>
     </div>
   </div>
 
-  <div id="tab-reports" style="display:none">
-    <div class="card">
-      <label>Filter by project</label>
-      <select id="report-proj" onchange="renderReport()" style="margin-bottom:0"><option value="">All projects</option></select>
+</div>
+
+<!-- Print-only report area -->
+<div id="printArea"></div>
+
+<div class="bottom-nav">
+  <div class="nav-btn active" data-view="entry" onclick="switchView('entry')"><span class="ic">＋</span>Log</div>
+  <div class="nav-btn" data-view="daily" onclick="switchView('daily')"><span class="ic">📅</span>Calendar</div>
+  <div class="nav-btn" data-view="reports" onclick="switchView('reports')"><span class="ic">📊</span>Reports</div>
+  <div class="nav-btn" data-view="invoice" onclick="switchView('invoice')"><span class="ic">🧾</span>Preview Invoice</div>
+</div>
+
+<!-- Edit modal -->
+<div class="modal-overlay hidden" id="editModalOverlay" onclick="if(event.target===this) closeEditModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeEditModal()">×</button>
+    <h3>Edit Entry</h3>
+    <div id="editModalFields"></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="closeEditModal()">Cancel</button>
+      <button class="btn btn-primary" style="margin-top:0" onclick="commitEdit()">Save Changes</button>
     </div>
-    <div id="rep-stats" class="sgrid"></div>
-    <div class="card" id="inv-card" style="display:none">
-      <div class="frow" style="margin-bottom:10px">
-        <span class="slabel" style="margin:0">Invoice preview</span>
-        <button class="btn btn-sm" onclick="exportInvoice()">&#x2193; Download</button>
-      </div>
-      <div class="inv-preview" id="inv-body"></div>
-    </div>
-    <div class="card" id="rep-breakdown"></div>
-    <button class="btn btn-full" onclick="exportCSV()">&#x2193; Export CSV</button>
-    <div class="toast" id="t2"></div>
+  </div>
+</div>
+
+<!-- Staff modal -->
+<div class="modal-overlay hidden" id="staffModalOverlay" onclick="if(event.target===this) closeStaffModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeStaffModal()">×</button>
+    <h3>Manage Staff <span class="tag muted" id="staffCountTag" style="display:inline-block; vertical-align:middle;">0/5</span></h3>
+    <div id="staffListOut"></div>
+    <div id="staffAddForm"></div>
   </div>
 </div>
 
 <script>
-var RATE=100,GST=0.1;
-var CLIENT_ID='55992481956-mgt0lvkpmcbi2lpe7qo7odsqmdv41tn8.apps.googleusercontent.com';
-var SCOPE='https://www.googleapis.com/auth/drive.appdata';
-var DRIVE_FILE='evolv-tracker-data.json';
+/* =================== CONFIG =================== */
+const RATE = 85.00;
+const GST_RATE = 0.10;
+const MARKUP_RATE = 0.10;
+const CLIENT_ID = "55992481956-mgt0lvkpmcbi2lpe7qo7odsqmdv41tn8.apps.googleusercontent.com";
+const SCOPE = "https://www.googleapis.com/auth/drive.appdata";
+const DRIVE_FILE_NAME = "katalia-tracker-data.json";
+const STORAGE_KEY = "katalia_tracker_v1";
 
-function roundQ(h){return Math.ceil(h*4)/4;}
-function fmtAUD(n){return '$'+n.toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});}
-function today(){return new Date().toISOString().split('T')[0];}
-function fmtDate(s){if(!s)return'';try{var p=s.split('-');return p[2]+'/'+p[1]+'/'+p[0];}catch(e){return s;}}
+/* =================== STATE =================== */
+let state = {
+  entries: [],      // {id, type, date, ...fields}
+  dailyNotes: {},    // date -> note text
+  staff: []          // {id, name, rate}
+};
+const MAX_STAFF = 5;
+let editingId = null;
+let currentPeriod = 'week';
+let driveFileId = localStorage.getItem('kat_file_id') || '';
+let accessToken = localStorage.getItem('kat_token') || '';
+let tokenExpiry = parseInt(localStorage.getItem('kat_token_expiry') || '0');
 
-var entries=JSON.parse(localStorage.getItem('ev_entries')||'[]');
-var projects=JSON.parse(localStorage.getItem('ev_projects')||'[]');
-var token=localStorage.getItem('ev_token')||'';
-var tokenExpiry=parseInt(localStorage.getItem('ev_token_expiry')||'0');
-var driveFileId=localStorage.getItem('ev_file_id')||'';
-var timers=[];
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function money(n){ return '$' + (Math.round(n*100)/100).toLocaleString('en-AU', {minimumFractionDigits:2, maximumFractionDigits:2}); }
 
-function saveLocal(){localStorage.setItem('ev_entries',JSON.stringify(entries));localStorage.setItem('ev_projects',JSON.stringify(projects));}
-function toast(msg,id){var t=document.getElementById(id);t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2300);}
-function setSync(state,lbl){var d=document.getElementById('dot');d.className='dot'+(state?' '+state:'');document.getElementById('sync-lbl').textContent=lbl;}
-function isTokenValid(){return token&&Date.now()<tokenExpiry;}
-
-function syncNow(){
-  if(isTokenValid()){pullThenPush();}
-  else{startOAuth();}
+/* =================== PERSISTENCE (local) =================== */
+function loadLocal(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){ state = JSON.parse(raw); }
+  }catch(e){ console.error('load fail', e); }
+  if(!state.staff) state.staff = [];
+  if(!state.entries) state.entries = [];
+  if(!state.dailyNotes) state.dailyNotes = {};
+}
+function saveLocal(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  renderAll();
+  scheduleSync();
 }
 
-function startOAuth(){
-  var params=new URLSearchParams({client_id:CLIENT_ID,redirect_uri:location.href.split('#')[0].split('?')[0],response_type:'token',scope:SCOPE,prompt:'select_account'});
-  location.href='https://accounts.google.com/o/oauth2/v2/auth?'+params;
-}
+/* =================== ENTRY FORM RENDERING =================== */
+function renderEntryForm(){
+  const type = document.getElementById('entryType').value;
+  document.getElementById('entryTypeTag').textContent =
+    type === 'labour' ? 'Labour' : type === 'material' ? 'Materials' : 'Subcontractor';
+  const wrap = document.getElementById('entryFormFields');
 
-function checkOAuthReturn(){
-  var hash=location.hash.slice(1);
-  if(!hash)return;
-  var p=new URLSearchParams(hash);
-  var t=p.get('access_token');
-  if(!t)return;
-  token=t;
-  tokenExpiry=Date.now()+(parseInt(p.get('expires_in')||'3600')*1000);
-  localStorage.setItem('ev_token',token);
-  localStorage.setItem('ev_token_expiry',String(tokenExpiry));
-  history.replaceState(null,'',location.pathname);
-  pullThenPush();
-}
-
-function pullThenPush(){
-  setSync('busy','Syncing…');
-  findDriveFile().then(function(fid){
-    if(fid){
-      driveFileId=fid;localStorage.setItem('ev_file_id',fid);
-      return fetch('https://www.googleapis.com/drive/v3/files/'+fid+'?alt=media',{headers:{Authorization:'Bearer '+token}})
-        .then(function(r){return r.ok?r.json():null;})
-        .then(function(data){
-          if(data){
-            var localIds=new Set(entries.map(function(e){return e.id;}));
-            (data.entries||[]).forEach(function(e){if(!localIds.has(e.id))entries.push(e);});
-            var ps=new Set(projects);
-            (data.projects||[]).forEach(function(p){ps.add(p);});
-            projects=Array.from(ps);
-            saveLocal();populateSels();updateStats();renderEntries();
-          }
-        });
-    }
-  }).then(function(){return pushToDrive();})
-  .catch(function(){setSync('err','Sync failed');});
-}
-
-function findDriveFile(){
-  return fetch("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name='"+DRIVE_FILE+"'&fields=files(id)",{headers:{Authorization:'Bearer '+token}})
-    .then(function(r){return r.json();})
-    .then(function(d){return d.files&&d.files.length?d.files[0].id:null;});
-}
-
-function pushToDrive(){
-  setSync('busy','Saving…');
-  var payload=JSON.stringify({entries:entries,projects:projects});
-  var blob=new Blob([payload],{type:'application/json'});
-  var p;
-  if(driveFileId){
-    p=fetch('https://www.googleapis.com/upload/drive/v3/files/'+driveFileId+'?uploadType=media',{method:'PATCH',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:blob});
-  }else{
-    var meta=JSON.stringify({name:DRIVE_FILE,parents:['appDataFolder']});
-    var form=new FormData();
-    form.append('metadata',new Blob([meta],{type:'application/json'}));
-    form.append('file',blob);
-    p=fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{Authorization:'Bearer '+token},body:form})
-      .then(function(r){return r.json();})
-      .then(function(d){driveFileId=d.id;localStorage.setItem('ev_file_id',driveFileId);});
+  if(type === 'labour'){
+    renderLabourGrid(wrap);
+  } else if(type === 'material'){
+    wrap.innerHTML = `
+      <label>Date</label>
+      <input type="date" id="f_date" value="${todayISO()}">
+      <label>Description</label>
+      <input type="text" id="f_desc" placeholder="e.g. Roofing screws, timber">
+      <label>Supplier</label>
+      <input type="text" id="f_supplier" placeholder="e.g. Bunnings, Reece">
+      <label>Amount (ex GST)</label>
+      <input type="number" id="f_amount" step="0.01" placeholder="0.00">
+    `;
+  } else {
+    wrap.innerHTML = `
+      <label>Date</label>
+      <input type="date" id="f_date" value="${todayISO()}">
+      <label>Description</label>
+      <input type="text" id="f_desc" placeholder="e.g. Electrical rough-in">
+      <label>Subcontractor Name</label>
+      <input type="text" id="f_supplier" placeholder="e.g. Sparky Co">
+      <label>Amount (ex GST)</label>
+      <input type="number" id="f_amount" step="0.01" placeholder="0.00">
+    `;
   }
-  return p.then(function(){
-    var t=new Date().toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit'});
-    setSync('ok','Synced '+t);
+}
+
+/* ---- Labour: multi-staff grid ---- */
+function renderLabourGrid(wrap, keepDate){
+  const date = keepDate || todayISO();
+  let rowsHtml = '';
+  if(state.staff.length === 0){
+    rowsHtml = `<div class="empty">No staff added yet. Tap "Manage Staff" below to add people.</div>`;
+  } else {
+    rowsHtml = state.staff.map(s => `
+      <div class="staff-row" data-staff-id="${s.id}">
+        <div class="staff-row-name">${escapeHtml(s.name)}</div>
+        <input type="number" class="staff-hours" step="0.25" placeholder="hrs" data-staff-id="${s.id}">
+        <input type="number" class="staff-rate" step="0.01" value="${s.rate}" title="Rate $/hr" data-staff-id="${s.id}">
+      </div>
+    `).join('');
+  }
+
+  wrap.innerHTML = `
+    <label>Date</label>
+    <input type="date" id="f_date_labour" value="${date}">
+    <label>Description <span style="text-transform:none; font-weight:400;">(applies to all rows)</span></label>
+    <input type="text" id="f_desc_labour" placeholder="e.g. Tower frame fixing">
+    <label>Hours per Person <span style="text-transform:none; font-weight:400;">(leave blank if they didn't work)</span></label>
+    <div class="staff-grid">
+      <div class="staff-row staff-row-head">
+        <div class="staff-row-name">Name</div>
+        <div>Hours</div>
+        <div>Rate $/hr</div>
+      </div>
+      ${rowsHtml}
+    </div>
+    <button class="btn btn-ghost btn-sm" style="margin-top:10px;" onclick="openStaffModal()">⚙ Manage Staff (${state.staff.length}/${MAX_STAFF})</button>
+    <div class="gst-note">15-min rounding applied per person. +10% GST on top.</div>
+  `;
+}
+
+function saveLabourEntries(){
+  const date = document.getElementById('f_date_labour').value || todayISO();
+  const desc = document.getElementById('f_desc_labour').value.trim() || 'Labour';
+  const hourInputs = document.querySelectorAll('.staff-hours');
+  let savedCount = 0;
+  hourInputs.forEach(input => {
+    const hoursRaw = parseFloat(input.value);
+    if(hoursRaw && hoursRaw > 0){
+      const staffId = input.dataset.staffId;
+      const staffMember = state.staff.find(s => s.id === staffId);
+      const rateInput = document.querySelector(`.staff-rate[data-staff-id="${staffId}"]`);
+      const rate = parseFloat(rateInput.value) || (staffMember ? staffMember.rate : RATE);
+      state.entries.push({
+        id: uid(), type:'labour', date,
+        hours: roundToQuarterHour(hoursRaw),
+        desc, rate,
+        staffId, staffName: staffMember ? staffMember.name : 'Unknown'
+      });
+      savedCount++;
+    }
   });
+  if(savedCount === 0){ alert('Enter hours for at least one person.'); return; }
+  saveLocal();
+  renderLabourGrid(document.getElementById('entryFormFields'), date);
+  showToast(`Saved ${savedCount} labour ${savedCount===1?'entry':'entries'}`);
 }
 
-var autoSyncTimer=null;
-function scheduleSync(){
-  if(!isTokenValid())return;
-  clearTimeout(autoSyncTimer);
-  autoSyncTimer=setTimeout(function(){pushToDrive();},3000);
+/* ---- Staff management ---- */
+function openStaffModal(){
+  renderStaffModal();
+  document.getElementById('staffModalOverlay').classList.remove('hidden');
+}
+function closeStaffModal(){
+  document.getElementById('staffModalOverlay').classList.add('hidden');
+  // refresh the labour grid in case names/rates changed
+  if(document.getElementById('entryType').value === 'labour'){
+    const dateEl = document.getElementById('f_date_labour');
+    renderLabourGrid(document.getElementById('entryFormFields'), dateEl ? dateEl.value : null);
+  }
+}
+function renderStaffModal(){
+  document.getElementById('staffCountTag').textContent = `${state.staff.length}/${MAX_STAFF}`;
+  const listOut = document.getElementById('staffListOut');
+  if(state.staff.length === 0){
+    listOut.innerHTML = `<div class="empty">No staff yet.</div>`;
+  } else {
+    listOut.innerHTML = state.staff.map(s => `
+      <div class="staff-mgmt-row">
+        <input class="sm-name" type="text" value="${escapeAttr(s.name)}" onchange="updateStaffField('${s.id}','name',this.value)">
+        <input class="sm-rate" type="number" step="0.01" value="${s.rate}" onchange="updateStaffField('${s.id}','rate',this.value)">
+        <button class="sm-del" onclick="removeStaff('${s.id}')">🗑</button>
+      </div>
+    `).join('');
+  }
+
+  const addForm = document.getElementById('staffAddForm');
+  if(state.staff.length >= MAX_STAFF){
+    addForm.innerHTML = `<div class="gst-note" style="margin-top:12px;">Maximum of ${MAX_STAFF} staff reached.</div>`;
+  } else {
+    addForm.innerHTML = `
+      <label>Add Staff Member</label>
+      <div class="row2">
+        <input type="text" id="newStaffName" placeholder="Name">
+        <input type="number" id="newStaffRate" placeholder="Rate $/hr" step="0.01" value="${RATE.toFixed(2)}">
+      </div>
+      <button class="btn btn-primary" style="margin-top:10px;" onclick="addStaff()">Add</button>
+    `;
+  }
+}
+function addStaff(){
+  const name = document.getElementById('newStaffName').value.trim();
+  const rate = parseFloat(document.getElementById('newStaffRate').value) || RATE;
+  if(!name){ alert('Enter a name.'); return; }
+  if(state.staff.length >= MAX_STAFF){ alert(`Maximum of ${MAX_STAFF} staff.`); return; }
+  state.staff.push({ id: uid(), name, rate });
+  saveLocal();
+  renderStaffModal();
+}
+function updateStaffField(id, field, value){
+  const s = state.staff.find(x=>x.id===id);
+  if(!s) return;
+  s[field] = field === 'rate' ? (parseFloat(value) || RATE) : value.trim();
+  saveLocal();
+}
+function removeStaff(id){
+  if(!confirm('Remove this staff member? Past entries keep their recorded name and rate.')) return;
+  state.staff = state.staff.filter(s=>s.id!==id);
+  saveLocal();
+  renderStaffModal();
 }
 
-function switchTab(t){
-  ['log','entries','reports'].forEach(function(n,i){
-    document.getElementById('tab-'+n).style.display=n===t?'block':'none';
-    document.querySelectorAll('.tab')[i].classList.toggle('active',n===t);
-  });
-  if(t==='entries'){updateStats();renderEntries();}
-  if(t==='reports'){renderReport();}
-  populateSels();
-}
-
-function populateSels(){
-  ['proj-select','filter-proj','report-proj'].forEach(function(id){
-    var el=document.getElementById(id);if(!el)return;
-    var cur=el.value,isF=id!=='proj-select';
-    el.innerHTML=(isF?'<option value="">All projects</option>':'<option value="">— select project —</option>')+projects.map(function(p){return '<option value="'+p+'">'+p+'</option>';}).join('');
-    if(cur)el.value=cur;
-  });
-}
-
-function addProject(){
-  var inp=document.getElementById('new-proj'),v=inp.value.trim();
-  if(!v||projects.includes(v))return;
-  projects.push(v);saveLocal();populateSels();
-  document.getElementById('proj-select').value=v;
-  inp.value='';toast('Project added','t1');scheduleSync();
-}
-
-function addTimer(type){
-  timers.push({id:Date.now(),type:type,secs:0,running:false,interval:null,date:today(),note:''});
-  renderTimers();
-}
-function removeTimer(id){
-  var t=timers.find(function(t){return t.id===id;});
-  if(t&&t.interval)clearInterval(t.interval);
-  timers=timers.filter(function(t){return t.id!==id;});
-  renderTimers();
-}
-function toggleTimer(id){
-  var t=timers.find(function(t){return t.id===id;});if(!t)return;
-  t.running=!t.running;
-  if(t.running){t.interval=setInterval(function(){t.secs++;updDisp(id);},1000);}
-  else{clearInterval(t.interval);t.interval=null;}
-  var b=document.getElementById('tb-'+id);if(b)b.textContent=t.running?'Pause':'Resume';
-}
-function resetTimer(id){
-  var t=timers.find(function(t){return t.id===id;});if(!t)return;
-  clearInterval(t.interval);t.interval=null;t.running=false;t.secs=0;
-  updDisp(id);var b=document.getElementById('tb-'+id);if(b)b.textContent='Start';
-}
-function updDisp(id){
-  var t=timers.find(function(t){return t.id===id;});if(!t)return;
-  var el=document.getElementById('td-'+id);if(!el)return;
-  var h=Math.floor(t.secs/3600),m=Math.floor((t.secs%3600)/60),s=t.secs%60;
-  el.textContent=h+':'+(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
-  el.className='tdisp'+(t.running?(t.type==='travel'?' tvrun':' trun'):'');
-}
-function setNote(id,v){var t=timers.find(function(t){return t.id===id;});if(t)t.note=v;}
-function setDate(id,v){var t=timers.find(function(t){return t.id===id;});if(t)t.date=v;}
-
-function tBlock(t,i,lbl){
-  return '<div class="tblock">'
-    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">'
-    +'<span style="font-size:13px;font-weight:500;color:var(--text2)">'+lbl+' '+(i+1)+'</span>'
-    +'<button class="btn btn-sm btn-d" onclick="removeTimer('+t.id+')" style="width:auto;padding:5px 12px">Remove</button></div>'
-    +'<label style="margin-bottom:3px">Date</label>'
-    +'<input type="date" value="'+t.date+'" onchange="setDate('+t.id+',this.value)" style="margin-bottom:10px">'
-    +'<label style="margin-bottom:3px">Note</label>'
-    +'<textarea rows="2" placeholder="Notes…" onchange="setNote('+t.id+',this.value)">'+t.note+'</textarea>'
-    +'<div id="td-'+t.id+'" class="tdisp">0:00:00</div>'
-    +'<div class="tctrl">'
-    +'<button class="btn '+(t.type==='travel'?'btn-tv':'btn-p')+'" id="tb-'+t.id+'" onclick="toggleTimer('+t.id+')" style="flex:1">Start</button>'
-    +'<button class="btn btn-d btn-sm" onclick="resetTimer('+t.id+')" style="width:auto;padding:6px 14px">Reset</button></div>'
-    +'<hr class="dv">'
-    +'<label style="margin-bottom:3px">Or enter manually (hrs)</label>'
-    +'<input type="number" id="tm-'+t.id+'" placeholder="e.g. 1.5" min="0" step="0.25" style="margin-bottom:0">'
-    +'</div>';
-}
-
-function renderTimers(){
-  var wt=timers.filter(function(t){return t.type==='work';}),tt=timers.filter(function(t){return t.type==='travel';});
-  document.getElementById('work-timers').innerHTML=wt.length?wt.map(function(t,i){return tBlock(t,i,'Timer');}).join(''):'<div class="empty" style="padding:8px 0">Tap "+ Add" to log work time</div>';
-  document.getElementById('travel-timers').innerHTML=tt.length?tt.map(function(t,i){return tBlock(t,i,'Travel');}).join(''):'<div class="empty" style="padding:8px 0">Tap "+ Add" to log travel time</div>';
+function roundToQuarterHour(hrs){
+  return Math.round(hrs * 4) / 4;
 }
 
 function saveEntry(){
-  var proj=document.getElementById('proj-select').value;
-  if(!proj){toast('Please select a project','t1');return;}
-  var wt=timers.filter(function(t){return t.type==='work';});
-  if(!wt.length){toast('Add at least one work timer','t1');return;}
-  var tw=0,tt=0,ws=[],ts=[];
-  for(var i=0;i<wt.length;i++){
-    var t=wt[i];
-    var h=parseFloat(document.getElementById('tm-'+t.id)?document.getElementById('tm-'+t.id).value||'0':'0');
-    if(!(h>0))h=parseFloat((t.secs/3600).toFixed(4));
-    if(!(h>0)){toast('Each work timer needs time logged','t1');return;}
-    tw+=h;ws.push({date:t.date,note:t.note,hours:parseFloat(h.toFixed(4))});
-  }
-  var tvt=timers.filter(function(t){return t.type==='travel';});
-  for(var j=0;j<tvt.length;j++){
-    var tv=tvt[j];
-    var th=parseFloat(document.getElementById('tm-'+tv.id)?document.getElementById('tm-'+tv.id).value||'0':'0');
-    if(!(th>0))th=parseFloat((tv.secs/3600).toFixed(4));
-    if(th>0){tt+=th;ts.push({date:tv.date,note:tv.note,hours:parseFloat(th.toFixed(4))});}
-  }
-  entries.unshift({id:Date.now(),proj:proj,hours:parseFloat(tw.toFixed(4)),travel:parseFloat(tt.toFixed(4)),workSnaps:ws,travelSnaps:ts});
+  const type = document.getElementById('entryType').value;
+  if(type === 'labour'){ saveLabourEntries(); return; }
+
+  const date = document.getElementById('f_date').value || todayISO();
+  const desc = document.getElementById('f_desc').value.trim();
+  const amount = parseFloat(document.getElementById('f_amount').value);
+  if(!amount || amount <= 0){ alert('Enter an amount.'); return; }
+  const supplier = document.getElementById('f_supplier').value.trim();
+  state.entries.push({
+    id: uid(), type, date, amount, desc: desc || (type==='material'?'Materials':'Subcontractor'), supplier
+  });
   saveLocal();
-  timers.forEach(function(t){if(t.interval)clearInterval(t.interval);});
-  timers=[];renderTimers();toast('Entry saved','t1');scheduleSync();
+  renderEntryForm();
+  showToast('Entry saved');
+}
+
+function saveDailyNote(){
+  const note = document.getElementById('dailyNoteInput').value;
+  const date = todayISO();
+  if(note.trim()){
+    state.dailyNotes[date] = note;
+  } else {
+    delete state.dailyNotes[date];
+  }
+  saveLocal();
+}
+
+/* =================== CALCULATIONS =================== */
+function entryExGST(e){
+  if(e.type === 'labour') return e.hours * (e.rate || RATE);
+  return e.amount;
+}
+function entryIncGST(e){
+  return entryExGST(e) * (1 + GST_RATE);
+}
+
+function totalsFor(entries){
+  let labour=0, materials=0, subs=0;
+  entries.forEach(e=>{
+    const ex = entryExGST(e);
+    if(e.type==='labour') labour += ex;
+    else if(e.type==='material') materials += ex;
+    else subs += ex;
+  });
+  const exTotal = labour+materials+subs;
+  return {
+    labourEx: labour, materialsEx: materials, subsEx: subs,
+    exTotal, gst: exTotal*GST_RATE, incTotal: exTotal*(1+GST_RATE)
+  };
+}
+
+function startOfWeek(d){
+  const date = new Date(d);
+  const day = date.getDay(); // 0 sun
+  const diff = (day === 0 ? -6 : 1) - day; // monday start
+  date.setDate(date.getDate()+diff);
+  date.setHours(0,0,0,0);
+  return date;
+}
+
+function entriesForPeriod(period){
+  if(period === 'all') return state.entries;
+  if(period === 'range'){
+    const fromEl = document.getElementById('reportRangeFrom');
+    const toEl = document.getElementById('reportRangeTo');
+    const from = fromEl ? fromEl.value : '';
+    const to = toEl ? toEl.value : '';
+    return state.entries.filter(e => (!from || e.date >= from) && (!to || e.date <= to));
+  }
+  const now = new Date();
+  const monday = startOfWeek(now);
+  return state.entries.filter(e => new Date(e.date+'T00:00:00') >= monday);
+}
+
+/* =================== RENDER: HEADER TOTALS =================== */
+function renderHeaderTotals(){
+  const t = totalsFor(state.entries);
+  document.getElementById('heroTotal').textContent = money(t.incTotal);
+  document.getElementById('strLabour').textContent = money(t.labourEx*(1+GST_RATE));
+  document.getElementById('strMaterials').textContent = money(t.materialsEx*(1+GST_RATE));
+  document.getElementById('strSubs').textContent = money(t.subsEx*(1+GST_RATE));
+}
+
+/* =================== RENDER: RECENT LIST =================== */
+function entryLabel(e){
+  if(e.type==='labour') return `${e.staffName || 'Labour'} — ${e.desc} (${e.hours}h)`;
+  return `${e.desc}${e.supplier ? ' · '+e.supplier : ''}`;
+}
+function entryClass(e){ return e.type==='labour' ? '' : e.type==='material' ? 'material' : 'sub'; }
+
+function renderRecentList(){
+  const list = [...state.entries].sort((a,b)=> b.date.localeCompare(a.date) || b.id.localeCompare(a.id)).slice(0,15);
+  document.getElementById('recentCount').textContent = state.entries.length;
+  const wrap = document.getElementById('recentList');
+  if(list.length===0){
+    wrap.innerHTML = `<div class="empty">No entries yet. Add your first one above.</div>`;
+    return;
+  }
+  wrap.innerHTML = list.map(e => `
+    <div class="entry ${entryClass(e)}">
+      <div class="entry-main" onclick="openEditModal('${e.id}')">
+        <div class="entry-top">
+          <span class="entry-date">${e.date}</span>
+          <span class="entry-name">${escapeHtml(entryLabel(e))}</span>
+        </div>
+        <div class="entry-meta">${e.type==='labour' ? 'Labour' : e.type==='material' ? 'Materials' : 'Subcontractor'} · ex GST ${money(entryExGST(e))}</div>
+      </div>
+      <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+        <div class="entry-amt">${money(entryIncGST(e))}</div>
+        <button class="entry-del" onclick="deleteEntry('${e.id}')">🗑</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function escapeHtml(s){
+  return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
 function deleteEntry(id){
-  entries=entries.filter(function(e){return e.id!==id;});
-  saveLocal();updateStats();renderEntries();scheduleSync();
+  if(!confirm('Delete this entry?')) return;
+  state.entries = state.entries.filter(e=>e.id!==id);
+  saveLocal();
 }
 
-function renderEntries(){
-  var f=document.getElementById('filter-proj').value;
-  var list=f?entries.filter(function(e){return e.proj===f;}):entries;
-  var el=document.getElementById('entries-list');
-  if(!list.length){el.innerHTML='<div class="empty">No entries yet</div>';return;}
-  el.innerHTML=list.map(function(e){
-    var ws=e.workSnaps||e.timerSnapshots||[],ts=e.travelSnaps||[];
-    var wh=ws.map(function(s){return '<div class="snap"><div class="smeta">'+fmtDate(s.date)+' · '+parseFloat(s.hours).toFixed(2)+'h → '+roundQ(s.hours)+'h billed</div>'+(s.note?'<div class="snote">'+s.note+'</div>':'')+'</div>';}).join('');
-    var th=ts.map(function(s){return '<div class="snap"><div class="smeta" style="color:var(--blue)">'+fmtDate(s.date)+' · '+parseFloat(s.hours).toFixed(2)+'h travel → '+roundQ(s.hours)+'h billed</div>'+(s.note?'<div class="snote">'+s.note+'</div>':'')+'</div>';}).join('');
-    return '<div class="entry"><div class="erow"><div style="flex:1;min-width:0"><div class="eproj">'+e.proj+'</div></div>'
-      +'<div style="text-align:right;flex-shrink:0;margin-left:8px"><div class="ehrs">'+roundQ(e.hours)+'h</div>'+(e.travel>0?'<div class="etravel">+'+roundQ(e.travel)+'h travel</div>':'')+'</div>'
-      +'<button class="delbtn" onclick="deleteEntry('+e.id+')" aria-label="Delete">&#x2715;</button></div>'+wh+th+'</div>';
-  }).join('');
-}
-
-function updateStats(){
-  var h=entries.reduce(function(a,e){return a+e.hours;},0);
-  var t=entries.reduce(function(a,e){return a+(e.travel||0);},0);
-  var ps=new Set(entries.map(function(e){return e.proj;})).size;
-  document.getElementById('s-h').textContent=roundQ(h)+'h';
-  document.getElementById('s-t').textContent=roundQ(t)+'h';
-  document.getElementById('s-e').textContent=entries.length;
-  document.getElementById('s-p').textContent=ps;
-}
-
-function buildInv(list){
-  var byP={};
-  list.forEach(function(e){
-    if(!byP[e.proj])byP[e.proj]={wl:[],tl:[],wh:0,th:0};
-    byP[e.proj].wh+=e.hours;byP[e.proj].th+=e.travel||0;
-    (e.workSnaps||e.timerSnapshots||[]).forEach(function(s){byP[e.proj].wl.push(s);});
-    (e.travelSnaps||[]).forEach(function(s){byP[e.proj].tl.push(s);});
-  });
-  var gs=0,gg=0;
-  var projs=Object.entries(byP).map(function(kv){
-    var p=kv[0],v=kv[1];
-    var wB=roundQ(v.wh),tB=roundQ(v.th),tot=wB+tB;
-    var sub=tot*RATE,gst=sub*GST,total=sub+gst;
-    gs+=sub;gg+=gst;
-    return {name:p,wl:v.wl,tl:v.tl,wB:wB,tB:tB,tot:tot,sub:sub,gst:gst,total:total};
-  });
-  return {projs:projs,gs:gs,gg:gg,gt:gs+gg};
-}
-
-function renderReport(){
-  var f=document.getElementById('report-proj').value;
-  var list=f?entries.filter(function(e){return e.proj===f;}):entries;
-  var ta=list.reduce(function(a,e){return a+e.hours;},0);
-  var tt=list.reduce(function(a,e){return a+(e.travel||0);},0);
-  var inv=buildInv(list);
-  document.getElementById('rep-stats').innerHTML=
-    '<div class="scard"><div class="sval">'+roundQ(ta)+'h</div><div class="slbl">Work billed</div></div>'
-    +'<div class="scard"><div class="sval">'+roundQ(tt)+'h</div><div class="slbl">Travel billed</div></div>'
-    +'<div class="scard"><div class="sval">'+fmtAUD(inv.gs)+'</div><div class="slbl">Subtotal ex GST</div></div>'
-    +'<div class="scard"><div class="sval">'+fmtAUD(inv.gt)+'</div><div class="slbl">Total inc GST</div></div>';
-  if(!list.length){document.getElementById('inv-card').style.display='none';document.getElementById('rep-breakdown').innerHTML='<div class="empty">No data</div>';return;}
-  document.getElementById('inv-card').style.display='block';
-  var html='';
-  inv.projs.forEach(function(p){
-    html+='<div class="inv-sec"><h4>'+p.name+'</h4><table>'
-      +'<thead><tr><th>Date</th><th>Note</th><th style="text-align:right">Actual</th><th style="text-align:right">Billed</th></tr></thead><tbody>';
-    p.wl.forEach(function(s){html+='<tr><td>'+fmtDate(s.date)+'</td><td>'+(s.note||'—')+'</td><td style="text-align:right">'+parseFloat(s.hours).toFixed(2)+'h</td><td style="text-align:right">'+roundQ(s.hours)+'h</td></tr>';});
-    p.tl.forEach(function(s){html+='<tr style="color:#185FA5"><td>'+fmtDate(s.date)+'</td><td>'+(s.note||'Travel')+'</td><td style="text-align:right">'+parseFloat(s.hours).toFixed(2)+'h</td><td style="text-align:right">'+roundQ(s.hours)+'h</td></tr>';});
-    html+='</tbody><tfoot>'
-      +'<tr class="tr"><td colspan="3">'+p.wB+'h work + '+p.tB+'h travel = '+p.tot+'h @ $'+RATE+'</td><td style="text-align:right">'+fmtAUD(p.sub)+'</td></tr>'
-      +'<tr><td colspan="3" style="color:var(--text2)">GST (10%)</td><td style="text-align:right;color:var(--text2)">'+fmtAUD(p.gst)+'</td></tr>'
-      +'<tr class="tr"><td colspan="3">Total inc GST</td><td style="text-align:right">'+fmtAUD(p.total)+'</td></tr>'
-      +'</tfoot></table></div>';
-  });
-  if(inv.projs.length>1){
-    html+='<div style="border-top:0.5px solid var(--border2);padding-top:10px;margin-top:4px">'
-      +'<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:4px"><span>Grand subtotal</span><span>'+fmtAUD(inv.gs)+'</span></div>'
-      +'<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:6px"><span>GST</span><span>'+fmtAUD(inv.gg)+'</span></div>'
-      +'<div style="display:flex;justify-content:space-between;font-size:14px;font-weight:500"><span>Grand total inc GST</span><span>'+fmtAUD(inv.gt)+'</span></div>'
-      +'</div>';
+/* =================== EDIT MODAL =================== */
+function openEditModal(id){
+  editingId = id;
+  const e = state.entries.find(x=>x.id===id);
+  if(!e) return;
+  const wrap = document.getElementById('editModalFields');
+  if(e.type==='labour'){
+    wrap.innerHTML = `
+      <label>Date</label><input type="date" id="e_date" value="${e.date}">
+      <label>Staff Member</label><input type="text" id="e_staffname" value="${escapeAttr(e.staffName||'')}">
+      <label>Hours</label><input type="number" step="0.25" id="e_hours" value="${e.hours}">
+      <label>Rate $/hr</label><input type="number" step="0.01" id="e_rate" value="${e.rate}">
+      <label>Description</label><input type="text" id="e_desc" value="${escapeAttr(e.desc)}">
+    `;
+  } else {
+    wrap.innerHTML = `
+      <label>Date</label><input type="date" id="e_date" value="${e.date}">
+      <label>Description</label><input type="text" id="e_desc" value="${escapeAttr(e.desc)}">
+      <label>${e.type==='material'?'Supplier':'Subcontractor'}</label><input type="text" id="e_supplier" value="${escapeAttr(e.supplier||'')}">
+      <label>Amount (ex GST)</label><input type="number" step="0.01" id="e_amount" value="${e.amount}">
+    `;
   }
-  document.getElementById('inv-body').innerHTML=html;
-  var byP={};
-  list.forEach(function(e){if(!byP[e.proj])byP[e.proj]={h:0,t:0,n:0};byP[e.proj].h+=e.hours;byP[e.proj].t+=e.travel||0;byP[e.proj].n++;});
-  var rows=Object.entries(byP).map(function(kv){
-    var p=kv[0],v=kv[1];
-    var tot=(roundQ(v.h)+roundQ(v.t))*RATE;
-    return '<div class="entry"><div class="erow"><div><div class="eproj">'+p+'</div>'
-      +'<div style="font-size:12px;color:var(--text2)">'+v.n+' entr'+(v.n===1?'y':'ies')+' · '+roundQ(v.h)+'h work + '+roundQ(v.t)+'h travel</div></div>'
-      +'<div style="text-align:right;flex-shrink:0;margin-left:8px"><div class="ehrs">'+fmtAUD(tot)+'</div>'
-      +'<div style="font-size:11px;color:var(--text2)">ex GST</div></div></div></div>';
-  }).join('');
-  document.getElementById('rep-breakdown').innerHTML='<p class="slabel">By project</p>'+(rows||'<div class="empty">No data</div>');
+  document.getElementById('editModalOverlay').classList.remove('hidden');
+}
+function escapeAttr(s){ return (s||'').replace(/"/g,'&quot;'); }
+function closeEditModal(){
+  document.getElementById('editModalOverlay').classList.add('hidden');
+  editingId = null;
+}
+function commitEdit(){
+  const e = state.entries.find(x=>x.id===editingId);
+  if(!e) return;
+  e.date = document.getElementById('e_date').value;
+  e.desc = document.getElementById('e_desc').value.trim();
+  if(e.type==='labour'){
+    e.hours = roundToQuarterHour(parseFloat(document.getElementById('e_hours').value) || 0);
+    e.rate = parseFloat(document.getElementById('e_rate').value) || RATE;
+    e.staffName = document.getElementById('e_staffname').value.trim();
+  } else {
+    e.supplier = document.getElementById('e_supplier').value.trim();
+    e.amount = parseFloat(document.getElementById('e_amount').value) || 0;
+  }
+  closeEditModal();
+  saveLocal();
+  showToast('Entry updated');
 }
 
-function exportCSV(){
-  var f=document.getElementById('report-proj').value;
-  var list=f?entries.filter(function(e){return e.proj===f;}):entries;
-  if(!list.length){toast('No entries to export','t2');return;}
-  var rows=['Date,Project,Type,Actual Hours,Billed Hours,Rate,Amount ex GST,GST,Total inc GST,Note'];
-  list.forEach(function(e){
-    (e.workSnaps||e.timerSnapshots||[]).forEach(function(s){var bh=roundQ(s.hours),amt=bh*RATE;rows.push(s.date+',"'+e.proj+'",Work,'+parseFloat(s.hours).toFixed(2)+','+bh+',$'+RATE+',$'+amt.toFixed(2)+',$'+(amt*GST).toFixed(2)+',$'+(amt*1.1).toFixed(2)+',"'+(s.note||'').replace(/"/g,'""')+'"');});
-    (e.travelSnaps||[]).forEach(function(s){var bh=roundQ(s.hours),amt=bh*RATE;rows.push(s.date+',"'+e.proj+'",Travel,'+parseFloat(s.hours).toFixed(2)+','+bh+',$'+RATE+',$'+amt.toFixed(2)+',$'+(amt*GST).toFixed(2)+',$'+(amt*1.1).toFixed(2)+',"'+(s.note||'').replace(/"/g,'""')+'"');});
+/* =================== VIEW SWITCHING =================== */
+function switchView(view){
+  ['entry','daily','reports','invoice'].forEach(v=>{
+    document.getElementById('view-'+v).classList.toggle('hidden', v!==view);
   });
-  dl(rows.join('\n'),'evolv-hours.csv','text/csv');toast('CSV downloaded','t2');
+  document.querySelectorAll('.nav-btn').forEach(b=>{
+    b.classList.toggle('active', b.dataset.view===view);
+  });
+  if(view==='daily'){
+    renderCalendar();
+    if(selectedCalDate) renderDailyReport(selectedCalDate);
+  }
+  if(view==='reports') renderReports();
 }
 
-function exportInvoice(){
-  var f=document.getElementById('report-proj').value;
-  var list=f?entries.filter(function(e){return e.proj===f;}):entries;
-  if(!list.length){toast('No entries','t2');return;}
-  var inv=buildInv(list);
-  var secs=inv.projs.map(function(p){
-    var wr=p.wl.map(function(s){return '<tr><td style="padding:5px 8px;color:#555">'+fmtDate(s.date)+'</td><td style="padding:5px 8px">'+(s.note||'—')+'</td><td style="padding:5px 8px;text-align:right">'+parseFloat(s.hours).toFixed(2)+'h</td><td style="padding:5px 8px;text-align:right;color:#555">'+roundQ(s.hours)+'h</td></tr>';}).join('');
-    var tr=p.tl.map(function(s){return '<tr style="background:#f0f7ff"><td style="padding:5px 8px;color:#185FA5">'+fmtDate(s.date)+'</td><td style="padding:5px 8px;color:#185FA5">'+(s.note||'Travel')+'</td><td style="padding:5px 8px;text-align:right;color:#185FA5">'+parseFloat(s.hours).toFixed(2)+'h</td><td style="padding:5px 8px;text-align:right;color:#185FA5">'+roundQ(s.hours)+'h</td></tr>';}).join('');
-    return '<h3 style="font-size:15px;margin:28px 0 8px">'+p.name+'</h3>'
-      +'<table style="width:100%;border-collapse:collapse;font-size:13px">'
-      +'<thead><tr style="background:#f4f4f4"><th style="padding:6px 8px;text-align:left;font-weight:500;color:#555">Date</th><th style="padding:6px 8px;text-align:left;font-weight:500;color:#555">Note</th><th style="padding:6px 8px;text-align:right;font-weight:500;color:#555">Actual</th><th style="padding:6px 8px;text-align:right;font-weight:500;color:#555">Billed</th></tr></thead>'
-      +'<tbody>'+wr+tr+'</tbody>'
-      +'<tfoot>'
-      +'<tr style="border-top:1px solid #ddd"><td colspan="2" style="padding:6px 8px;font-weight:600">'+p.wB+'h work + '+p.tB+'h travel = '+p.tot+'h @ $'+RATE+'</td><td></td><td style="padding:6px 8px;text-align:right;font-weight:600">'+fmtAUD(p.sub)+'</td></tr>'
-      +'<tr><td colspan="2" style="padding:5px 8px;color:#555">GST (10%)</td><td></td><td style="padding:5px 8px;text-align:right">'+fmtAUD(p.gst)+'</td></tr>'
-      +'<tr style="background:#f9f9f9"><td colspan="2" style="padding:7px 8px;font-weight:700">Total inc GST</td><td></td><td style="padding:7px 8px;text-align:right;font-weight:700">'+fmtAUD(p.total)+'</td></tr>'
-      +'</tfoot></table>';
+/* =================== CALENDAR =================== */
+let calYear, calMonth; // month is 0-indexed
+let selectedCalDate = null;
+
+function initCalIfNeeded(){
+  if(calYear === undefined){
+    const now = new Date();
+    calYear = now.getFullYear();
+    calMonth = now.getMonth();
+  }
+}
+function calPrevMonth(){
+  calMonth--; if(calMonth < 0){ calMonth = 11; calYear--; }
+  renderCalendar();
+}
+function calNextMonth(){
+  calMonth++; if(calMonth > 11){ calMonth = 0; calYear++; }
+  renderCalendar();
+}
+function dateCostMap(){
+  // date -> {inc, hasNote}
+  const map = {};
+  state.entries.forEach(e=>{
+    if(!map[e.date]) map[e.date] = { inc:0 };
+    map[e.date].inc += entryIncGST(e);
+  });
+  return map;
+}
+function renderCalendar(){
+  initCalIfNeeded();
+  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('calTitle').textContent = `${monthNames[calMonth]} ${calYear}`;
+
+  const costMap = dateCostMap();
+  const firstDay = new Date(calYear, calMonth, 1);
+  // Monday-start offset: getDay() 0=Sun..6=Sat -> we want Mon=0
+  let startOffset = firstDay.getDay() - 1; if(startOffset < 0) startOffset = 6;
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const today = todayISO();
+
+  let cells = '';
+  for(let i=0; i<startOffset; i++){ cells += `<div class="cal-cell empty"></div>`; }
+  for(let d=1; d<=daysInMonth; d++){
+    const iso = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const cost = costMap[iso];
+    const hasNote = !!state.dailyNotes[iso];
+    let cls = 'cal-cell';
+    if(cost) cls += ' has-cost';
+    if(hasNote) cls += ' has-note';
+    if(iso === today) cls += ' today';
+    if(iso === selectedCalDate) cls += ' selected';
+    const amtLabel = cost ? `<span class="cal-amt">${shortMoney(cost.inc)}</span>` : '';
+    cells += `<div class="${cls}" onclick="selectCalDay('${iso}')">${d}${amtLabel}</div>`;
+  }
+  document.getElementById('calGrid').innerHTML = cells;
+}
+function shortMoney(n){
+  if(n >= 1000) return '$' + (n/1000).toFixed(n>=10000?0:1) + 'k';
+  return '$' + Math.round(n);
+}
+function selectCalDay(iso){
+  selectedCalDate = iso;
+  renderCalendar();
+  renderDailyReport(iso);
+  // scroll the report into view
+  setTimeout(()=>{
+    const out = document.getElementById('dailyReportOut');
+    if(out) out.scrollIntoView({behavior:'smooth', block:'start'});
+  }, 50);
+}
+
+/* =================== DAILY VIEW =================== */
+function renderDailyReport(date){
+  if(!date){ document.getElementById('dailyReportOut').innerHTML = ''; return; }
+  const entries = state.entries.filter(e=>e.date===date).sort((a,b)=>a.id.localeCompare(b.id));
+  const t = totalsFor(entries);
+  const note = state.dailyNotes[date];
+
+  let html = '';
+  if(note){
+    html += `<div class="day-note"><strong>Note:</strong> ${escapeHtml(note)}</div>`;
+  }
+  html += `<div class="card">
+    <h2>${date} Summary</h2>
+    <div class="report-line"><span class="l">Labour</span><span class="v">${money(t.labourEx*(1+GST_RATE))}</span></div>
+    <div class="report-line"><span class="l">Materials</span><span class="v">${money(t.materialsEx*(1+GST_RATE))}</span></div>
+    <div class="report-line"><span class="l">Subcontractors</span><span class="v">${money(t.subsEx*(1+GST_RATE))}</span></div>
+    <div class="report-line total"><span class="l">Total (inc GST)</span><span class="v">${money(t.incTotal)}</span></div>
+  </div>`;
+
+  html += `<div class="card"><h2>Entries <span class="tag muted">${entries.length}</span></h2>`;
+  if(entries.length===0){
+    html += `<div class="empty">No entries logged for this day.</div>`;
+  } else {
+    html += `<div class="entry-list">` + entries.map(e=>`
+      <div class="entry ${entryClass(e)}">
+        <div class="entry-main">
+          <div class="entry-top"><span class="entry-name">${escapeHtml(entryLabel(e))}</span></div>
+          <div class="entry-meta">${e.type==='labour'?'Labour':e.type==='material'?'Materials':'Subcontractor'} · ex GST ${money(entryExGST(e))}</div>
+        </div>
+        <div class="entry-amt">${money(entryIncGST(e))}</div>
+      </div>
+    `).join('') + `</div>`;
+  }
+  html += `</div>`;
+  html += `<button class="btn btn-primary btn-block" onclick="printDayReport('${date}')">⬇ Download Day PDF</button>`;
+  document.getElementById('dailyReportOut').innerHTML = html;
+}
+
+/* =================== REPORTS VIEW =================== */
+function setPeriod(p){
+  currentPeriod = p;
+  document.querySelectorAll('.period-tab').forEach(t=>t.classList.toggle('active', t.dataset.period===p));
+  document.getElementById('reportRangeCard').classList.toggle('hidden', p!=='range');
+  if(p==='range'){
+    const fromEl = document.getElementById('reportRangeFrom');
+    const toEl = document.getElementById('reportRangeTo');
+    if(!toEl.value) toEl.value = todayISO();
+    if(!fromEl.value){
+      const monday = startOfWeek(new Date());
+      fromEl.value = monday.toISOString().slice(0,10);
+    }
+  }
+  renderReports();
+}
+function renderReports(){
+  const entries = entriesForPeriod(currentPeriod);
+  const t = totalsFor(entries);
+  const label = currentPeriod==='week' ? 'This Week' : currentPeriod==='range' ? 'Date Range' : 'Total Project';
+
+  let dailyBreakdownHtml = '';
+  const byDate = {};
+  entries.forEach(e=>{
+    if(!byDate[e.date]) byDate[e.date] = [];
+    byDate[e.date].push(e);
+  });
+  const sortedDates = Object.keys(byDate).sort().reverse();
+  if(sortedDates.length > 0){
+    dailyBreakdownHtml = sortedDates.map(d=>{
+      const dt = totalsFor(byDate[d]);
+      return `<div class="report-line"><span class="l">${d}</span><span class="v">${money(dt.incTotal)}</span></div>`;
+    }).join('');
+  }
+
+  document.getElementById('reportSummaryCard').innerHTML = `
+    <h2>${label} Summary <span class="tag rust">${entries.length} entries</span></h2>
+    <div class="report-line"><span class="l">Labour (ex GST)</span><span class="v">${money(t.labourEx)}</span></div>
+    <div class="report-line"><span class="l">Materials (ex GST)</span><span class="v">${money(t.materialsEx)}</span></div>
+    <div class="report-line"><span class="l">Subcontractors (ex GST)</span><span class="v">${money(t.subsEx)}</span></div>
+    <div class="report-line"><span class="l">Subtotal (ex GST)</span><span class="v">${money(t.exTotal)}</span></div>
+    <div class="report-line"><span class="l">GST (10%)</span><span class="v">${money(t.gst)}</span></div>
+    <div class="report-line total"><span class="l">Total (inc GST)</span><span class="v">${money(t.incTotal)}</span></div>
+    ${sortedDates.length > 0 ? `<h2 style="margin-top:18px;">By Day</h2>${dailyBreakdownHtml}` : ''}
+  `;
+
+  // notes for period
+  const noteDates = currentPeriod==='all'
+    ? Object.keys(state.dailyNotes).sort().reverse()
+    : Object.keys(state.dailyNotes).filter(d => sortedDates.includes(d)).sort().reverse();
+
+  document.getElementById('notesCountTag').textContent = noteDates.length;
+  const notesOut = document.getElementById('reportNotesOut');
+  if(noteDates.length===0){
+    notesOut.innerHTML = `<div class="empty">No notes for this period.</div>`;
+  } else {
+    notesOut.innerHTML = noteDates.map(d=>`
+      <div class="day-group">
+        <div class="day-head">${d}</div>
+        <div class="day-note">${escapeHtml(state.dailyNotes[d])}</div>
+      </div>
+    `).join('');
+  }
+}
+
+/* =================== CSV EXPORT =================== */
+function exportCSV(){
+  const entries = [...state.entries].sort((a,b)=>a.date.localeCompare(b.date));
+  let csv = 'Date,Type,Staff/Supplier,Description,Hours,Rate,Amount Ex GST,GST,Amount Inc GST\n';
+  entries.forEach(e=>{
+    const ex = entryExGST(e);
+    const gst = ex*GST_RATE;
+    const inc = ex+gst;
+    const who = e.type==='labour' ? (e.staffName||'') : (e.supplier||'');
+    csv += [
+      e.date,
+      e.type==='labour'?'Labour':e.type==='material'?'Materials':'Subcontractor',
+      `"${who.replace(/"/g,'""')}"`,
+      `"${(e.desc||'').replace(/"/g,'""')}"`,
+      e.type==='labour'?e.hours:'',
+      e.type==='labour'?(e.rate||RATE).toFixed(2):'',
+      ex.toFixed(2),
+      gst.toFixed(2),
+      inc.toFixed(2)
+    ].join(',') + '\n';
+  });
+  // append daily notes
+  csv += '\nDaily Notes\nDate,Note\n';
+  Object.keys(state.dailyNotes).sort().forEach(d=>{
+    csv += `${d},"${state.dailyNotes[d].replace(/"/g,'""')}"\n`;
+  });
+
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `katalia-costs-${todayISO()}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('CSV downloaded');
+}
+
+/* =================== PDF (print) REPORTS =================== */
+function prettyDate(iso){
+  const d = new Date(iso+'T00:00:00');
+  return d.toLocaleDateString('en-AU', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+}
+function prettyDateShort(iso){
+  const d = new Date(iso+'T00:00:00');
+  return d.toLocaleDateString('en-AU', {weekday:'short', day:'numeric', month:'short'});
+}
+
+function printDocShell(title, sub, bodyHtml){
+  return `
+    <div class="pr-doc">
+      <div class="pr-head">
+        <div>
+          <h1 class="pr-title">${title}</h1>
+          <div class="pr-sub">${sub}</div>
+        </div>
+        <div class="pr-brand">
+          <strong>Katalia — Tower &amp; Aux Units</strong><br>
+          Cost Plus Build<br>
+          Evolv
+        </div>
+      </div>
+      ${bodyHtml}
+      <div class="pr-foot">Generated ${prettyDate(todayISO())} · Internal cost record (ex-markup). Official tax invoice issued from Xero.</div>
+    </div>
+  `;
+}
+
+function summaryBlock(t, heading){
+  return `
+    <div class="pr-section-title">${heading || 'Summary'}</div>
+    <div class="pr-line"><span>Labour (ex GST)</span><span>${money(t.labourEx)}</span></div>
+    <div class="pr-line"><span>Materials (ex GST)</span><span>${money(t.materialsEx)}</span></div>
+    <div class="pr-line"><span>Subcontractors (ex GST)</span><span>${money(t.subsEx)}</span></div>
+    <div class="pr-line"><span>Subtotal (ex GST)</span><span>${money(t.exTotal)}</span></div>
+    <div class="pr-line"><span>GST (10%)</span><span>${money(t.gst)}</span></div>
+    <div class="pr-line total"><span>Total (inc GST)</span><span>${money(t.incTotal)}</span></div>
+  `;
+}
+
+function entriesTable(entries){
+  if(entries.length===0) return `<div class="pr-note">No entries logged.</div>`;
+  let rows = entries.map(e=>`
+    <tr>
+      <td>${e.type==='labour'?'Labour':e.type==='material'?'Materials':'Subcontractor'}</td>
+      <td>${escapeHtml(e.type==='labour'?(e.staffName||''):(e.supplier||''))}</td>
+      <td>${escapeHtml(e.desc||'')}</td>
+      <td class="num">${e.type==='labour'?e.hours+'h @ $'+(e.rate||RATE).toFixed(0):''}</td>
+      <td class="num">${money(entryExGST(e))}</td>
+    </tr>
+  `).join('');
+  return `
+    <table class="pr-table">
+      <thead><tr><th>Type</th><th>Who</th><th>Description</th><th class="num">Detail</th><th class="num">Ex GST</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+
+function printDayReport(date){
+  const entries = state.entries.filter(e=>e.date===date).sort((a,b)=>a.id.localeCompare(b.id));
+  const t = totalsFor(entries);
+  const note = state.dailyNotes[date];
+
+  let body = '';
+  if(note) body += `<div class="pr-note"><strong>Site note:</strong> ${escapeHtml(note)}</div>`;
+  body += summaryBlock(t, 'Daily Summary');
+  body += `<div class="pr-section-title">Entries (${entries.length})</div>`;
+  body += entriesTable(entries);
+
+  const sub = prettyDate(date);
+  document.getElementById('printArea').innerHTML = printDocShell('Daily Cost Report', sub, body);
+  triggerPrint();
+}
+
+function printPeriodReport(){
+  const entries = entriesForPeriod(currentPeriod);
+  const t = totalsFor(entries);
+
+  let title, sub;
+  if(currentPeriod==='week'){
+    const monday = startOfWeek(new Date());
+    title = 'Weekly Cost Report';
+    sub = `Week of ${prettyDate(monday.toISOString().slice(0,10))} → ${prettyDate(todayISO())}`;
+  } else if(currentPeriod==='range'){
+    const from = document.getElementById('reportRangeFrom').value;
+    const to = document.getElementById('reportRangeTo').value;
+    title = 'Cost Report';
+    sub = `${from?prettyDate(from):'Project start'} → ${to?prettyDate(to):'Today'}`;
+  } else {
+    title = 'Total Project Cost Report';
+    sub = 'All recorded costs to date';
+  }
+
+  // group by day
+  const byDate = {};
+  entries.forEach(e=>{ (byDate[e.date] = byDate[e.date] || []).push(e); });
+  const sortedDates = Object.keys(byDate).sort();
+
+  let body = summaryBlock(t, 'Period Summary');
+
+  if(sortedDates.length){
+    body += `<div class="pr-section-title">Daily Breakdown</div>`;
+    sortedDates.forEach(d=>{
+      const dt = totalsFor(byDate[d]);
+      const note = state.dailyNotes[d];
+      body += `<div class="pr-daygroup">
+        <div class="pr-dayhead"><span>${prettyDateShort(d)}</span><span>${money(dt.incTotal)} inc GST</span></div>
+        ${note?`<div class="pr-note">${escapeHtml(note)}</div>`:''}
+        ${entriesTable(byDate[d])}
+      </div>`;
+    });
+  }
+
+  document.getElementById('printArea').innerHTML = printDocShell(title, sub, body);
+  triggerPrint();
+}
+
+function triggerPrint(){
+  // give the DOM a tick to populate before opening the print dialog
+  setTimeout(()=>{ window.print(); }, 60);
+}
+
+/* =================== INVOICE =================== */
+function buildInvoiceData(){
+  const from = document.getElementById('invFrom').value;
+  const to = document.getElementById('invTo').value;
+  const num = document.getElementById('invNumber').value || 'PREVIEW-001';
+  let entries = state.entries;
+  if(from) entries = entries.filter(e=>e.date >= from);
+  if(to) entries = entries.filter(e=>e.date <= to);
+  entries = [...entries].sort((a,b)=>a.date.localeCompare(b.date));
+  const t = totalsFor(entries);
+
+  // Markup applied per section on top of base cost, then GST on (base + markup)
+  const labourMarkup = t.labourEx * MARKUP_RATE;
+  const materialsMarkup = t.materialsEx * MARKUP_RATE;
+  const subsMarkup = t.subsEx * MARKUP_RATE;
+  const totalMarkup = labourMarkup + materialsMarkup + subsMarkup;
+
+  const labourWithMarkup = t.labourEx + labourMarkup;
+  const materialsWithMarkup = t.materialsEx + materialsMarkup;
+  const subsWithMarkup = t.subsEx + subsMarkup;
+  const subtotalWithMarkup = t.exTotal + totalMarkup;
+
+  const gst = subtotalWithMarkup * GST_RATE;
+  const grandTotal = subtotalWithMarkup + gst;
+
+  const inv = {
+    labourEx: t.labourEx, materialsEx: t.materialsEx, subsEx: t.subsEx, exTotal: t.exTotal,
+    labourMarkup, materialsMarkup, subsMarkup, totalMarkup,
+    labourWithMarkup, materialsWithMarkup, subsWithMarkup, subtotalWithMarkup,
+    gst, grandTotal
+  };
+
+  return {entries, t, inv, from, to, num};
+}
+
+function invoiceHTML(data){
+  const {entries, inv, from, to, num} = data;
+  const rangeLabel = (from||to) ? `${from||'Project start'} → ${to||'Today'}` : 'All recorded costs';
+  let rows = entries.map(e=>{
+    const ex = entryExGST(e);
+    return `<tr>
+      <td>${e.date}</td>
+      <td>${e.type==='labour'?'Labour':e.type==='material'?'Materials':'Subcontractor'}</td>
+      <td>${escapeHtml(entryLabel(e))}</td>
+      <td style="text-align:right">${ex.toFixed(2)}</td>
+    </tr>`;
   }).join('');
-  var html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Evolv Invoice Summary</title><style>body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;color:#111;font-size:14px;padding:0 20px}h1{font-size:24px;margin-bottom:4px}</style></head><body>'
-    +'<h1>Evolv \u2014 Invoice Summary</h1>'
-    +'<p style="color:#666;margin-bottom:4px">Generated '+new Date().toLocaleDateString('en-AU')+'</p>'
-    +'<p style="color:#666;margin-bottom:0">Rate: $'+RATE+'/hr + GST \u00b7 Rounded up to nearest 15 mins</p>'
-    +secs
-    +'<table style="width:100%;border-collapse:collapse;margin-top:32px;font-size:15px;border-top:2px solid #111">'
-    +'<tr><td style="padding:10px 8px;font-weight:600">Grand subtotal</td><td style="padding:10px 8px;text-align:right">'+fmtAUD(inv.gs)+'</td></tr>'
-    +'<tr><td style="padding:6px 8px;color:#555">GST</td><td style="padding:6px 8px;text-align:right">'+fmtAUD(inv.gg)+'</td></tr>'
-    +'<tr style="background:#111;color:#fff"><td style="padding:12px 8px;font-weight:700;font-size:16px">Grand total inc GST</td><td style="padding:12px 8px;text-align:right;font-weight:700;font-size:16px">'+fmtAUD(inv.gt)+'</td></tr>'
-    +'</table></body></html>';
-  dl(html,'evolv-invoice-summary.html','text/html');
+
+  return `
+    <div class="invoice-preview">
+      <div class="ip-head">
+        <div>
+          <div class="ip-title">PREVIEW INVOICE</div>
+          <div>${num}</div>
+          <div>Date: ${todayISO()}</div>
+        </div>
+        <div style="text-align:right">
+          <div><strong>Katalia — Tower &amp; Aux Units</strong></div>
+          <div>Cost Plus Build</div>
+          <div>${rangeLabel}</div>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Date</th><th>Type</th><th>Description</th><th style="text-align:right">Ex GST</th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="4">No entries in range</td></tr>'}</tbody>
+      </table>
+      <div class="ip-totals">
+        <div><span>Labour</span><span>${inv.labourEx.toFixed(2)}</span></div>
+        <div><span>Labour Markup (10%)</span><span>${inv.labourMarkup.toFixed(2)}</span></div>
+        <div><span>Materials</span><span>${inv.materialsEx.toFixed(2)}</span></div>
+        <div><span>Materials Markup (10%)</span><span>${inv.materialsMarkup.toFixed(2)}</span></div>
+        <div><span>Subcontractors</span><span>${inv.subsEx.toFixed(2)}</span></div>
+        <div><span>Subcontractors Markup (10%)</span><span>${inv.subsMarkup.toFixed(2)}</span></div>
+        <div><span>Subtotal (cost + markup)</span><span>${inv.subtotalWithMarkup.toFixed(2)}</span></div>
+        <div><span>GST (10%)</span><span>${inv.gst.toFixed(2)}</span></div>
+        <div class="grand"><span>Total Due</span><span>${money(inv.grandTotal)}</span></div>
+      </div>
+      <div class="gst-note" style="margin-top:14px;">This is a working preview for your own records — the official tax invoice is issued from Xero.</div>
+    </div>
+  `;
 }
 
-function dl(c,n,t){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:t}));a.download=n;a.click();}
+function previewInvoice(){
+  const data = buildInvoiceData();
+  document.getElementById('invoicePreviewCard').classList.remove('hidden');
+  document.getElementById('invoicePreviewOut').innerHTML = invoiceHTML(data);
+}
 
-if(isTokenValid())setSync('ok','Drive connected');
-checkOAuthReturn();
-populateSels();
-renderTimers();
+function downloadInvoice(){
+  const data = buildInvoiceData();
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${data.num} Preview</title>
+  <style>body{font-family:'SF Mono',Consolas,monospace; padding:30px; color:#1c1b19;}
+  table{width:100%; border-collapse:collapse; font-size:12px;}
+  th{text-align:left; border-bottom:2px solid #1c1b19; padding:6px 4px; text-transform:uppercase; font-size:10px;}
+  td{padding:6px 4px; border-bottom:1px solid #dcd5c8;}
+  .ip-head{display:flex; justify-content:space-between; margin-bottom:24px;}
+  .ip-title{font-size:20px; font-weight:700; font-family:sans-serif;}
+  .ip-totals{margin-top:16px; margin-left:auto; width:300px;}
+  .ip-totals div{display:flex; justify-content:space-between; padding:4px 0;}
+  .grand{font-weight:700; border-top:2px solid #1c1b19; padding-top:8px; font-size:16px;}
+  .gst-note{font-size:11px; color:#6f6859;}
+  </style></head><body>${invoiceHTML(data)}</body></html>`;
+  const blob = new Blob([html], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `${data.num}-katalia-preview.html`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Preview invoice downloaded');
+}
+
+/* =================== TOAST =================== */
+let toastTimer;
+function showToast(msg){
+  let t = document.querySelector('.toast');
+  if(t) t.remove();
+  t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> t.remove(), 2200);
+}
+
+/* =================== GOOGLE DRIVE SYNC =================== */
+/*
+  Uses the same proven redirect-based OAuth flow as Evolv Tracker.
+  Reuses the existing OAuth client. Config already in place on that client:
+   - Scope https://www.googleapis.com/auth/drive.appdata (added manually in Data Access)
+   - Google Drive API enabled in APIs & Services -> Library
+   - Authorised JavaScript origins: https://structure3503.github.io
+   - Authorised redirect URIs: the full Pages path WITH trailing slash
+*/
+function isTokenValid(){ return accessToken && Date.now() < tokenExpiry; }
+
+function handleSyncClick(){
+  if(isTokenValid()){ pullThenPush(); }
+  else { startOAuth(); }
+}
+
+function startOAuth(){
+  const params = new URLSearchParams({
+    client_id: CLIENT_ID,
+    redirect_uri: location.href.split('#')[0].split('?')[0],
+    response_type: 'token',
+    scope: SCOPE,
+    prompt: 'select_account'
+  });
+  location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + params;
+}
+
+function checkOAuthReturn(){
+  const hash = location.hash.slice(1);
+  if(!hash) return;
+  const p = new URLSearchParams(hash);
+  const t = p.get('access_token');
+  if(!t) return;
+  accessToken = t;
+  tokenExpiry = Date.now() + (parseInt(p.get('expires_in')||'3600')*1000);
+  localStorage.setItem('kat_token', accessToken);
+  localStorage.setItem('kat_token_expiry', String(tokenExpiry));
+  history.replaceState(null, '', location.pathname);
+  pullThenPush();
+}
+
+function setSyncStatus(cls, label){
+  const pill = document.getElementById('syncPill');
+  pill.classList.remove('ok','err');
+  if(cls) pill.classList.add(cls);
+  document.getElementById('syncLabel').textContent = label;
+}
+
+function findDriveFile(){
+  return fetch("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name='"+DRIVE_FILE_NAME+"'&fields=files(id)",{
+    headers:{ Authorization:'Bearer '+accessToken }
+  }).then(function(r){ return r.json(); })
+    .then(function(d){ return d.files && d.files.length ? d.files[0].id : null; });
+}
+
+function pullThenPush(){
+  setSyncStatus('', 'Syncing…');
+  findDriveFile().then(function(fid){
+    if(fid){
+      driveFileId = fid; localStorage.setItem('kat_file_id', fid);
+      return fetch('https://www.googleapis.com/drive/v3/files/'+fid+'?alt=media',{headers:{Authorization:'Bearer '+accessToken}})
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(remote){
+          if(remote){
+            // merge by entry id; union staff and notes
+            const localIds = new Set(state.entries.map(function(e){return e.id;}));
+            (remote.entries||[]).forEach(function(e){ if(!localIds.has(e.id)) state.entries.push(e); });
+            const staffIds = new Set((state.staff||[]).map(function(s){return s.id;}));
+            (remote.staff||[]).forEach(function(s){ if(!staffIds.has(s.id)) state.staff.push(s); });
+            Object.keys(remote.dailyNotes||{}).forEach(function(d){
+              if(!state.dailyNotes[d]) state.dailyNotes[d] = remote.dailyNotes[d];
+            });
+            saveLocalSilent();
+            renderAll();
+          }
+        });
+    }
+  }).then(function(){ return pushToDrive(); })
+  .catch(function(e){ console.error(e); setSyncStatus('err','Sync failed'); });
+}
+
+function pushToDrive(manual){
+  if(!isTokenValid()) return Promise.resolve();
+  setSyncStatus('', 'Saving…');
+  const payload = JSON.stringify(state);
+  const blob = new Blob([payload], {type:'application/json'});
+  let p;
+  if(driveFileId){
+    p = fetch('https://www.googleapis.com/upload/drive/v3/files/'+driveFileId+'?uploadType=media',{
+      method:'PATCH',
+      headers:{ Authorization:'Bearer '+accessToken, 'Content-Type':'application/json' },
+      body: blob
+    });
+  } else {
+    const meta = JSON.stringify({ name: DRIVE_FILE_NAME, parents:['appDataFolder'] });
+    const form = new FormData();
+    form.append('metadata', new Blob([meta], {type:'application/json'}));
+    form.append('file', blob);
+    p = fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{
+      method:'POST', headers:{ Authorization:'Bearer '+accessToken }, body: form
+    }).then(function(r){ return r.json(); })
+      .then(function(d){ driveFileId = d.id; localStorage.setItem('kat_file_id', driveFileId); });
+  }
+  return p.then(function(){
+    const t = new Date().toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit'});
+    setSyncStatus('ok', 'Synced '+t);
+    if(manual) showToast('Synced to Drive');
+  }).catch(function(e){ console.error(e); setSyncStatus('err','Sync failed'); });
+}
+
+let autoSyncTimer = null;
+function scheduleSync(){
+  if(!isTokenValid()) return;
+  clearTimeout(autoSyncTimer);
+  autoSyncTimer = setTimeout(function(){ pushToDrive(); }, 3000);
+}
+
+function saveLocalSilent(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+/* =================== INIT =================== */
+function renderAll(){
+  renderHeaderTotals();
+  renderRecentList();
+  if(!document.getElementById('view-daily').classList.contains('hidden')){
+    renderCalendar();
+    if(selectedCalDate) renderDailyReport(selectedCalDate);
+  }
+  if(!document.getElementById('view-reports').classList.contains('hidden')) renderReports();
+}
+
+function init(){
+  loadLocal();
+  document.getElementById('todayLabel').textContent = todayISO();
+  const existingNote = state.dailyNotes[todayISO()];
+  if(existingNote) document.getElementById('dailyNoteInput').value = existingNote;
+  document.getElementById('invFrom').value = '';
+  document.getElementById('invTo').value = todayISO();
+  renderEntryForm();
+  renderAll();
+  if(isTokenValid()) setSyncStatus('ok', 'Drive connected');
+  checkOAuthReturn();
+}
+init();
 </script>
 </body>
 </html>
